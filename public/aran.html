@@ -114,6 +114,11 @@ details.type[open] summary{margin-bottom:8px}
 .pb td{font-size:18px}.pb td.amt{font-variant-numeric:tabular-nums;font-weight:700}
 .pb .edit{display:flex;margin-top:2px}
 .amtin{display:flex;align-items:center;gap:6px}.amtin b{font-size:20px}.amtin input{font-variant-numeric:tabular-nums;font-weight:700;max-width:170px}
+.field-voice{display:grid;justify-items:start;gap:4px;margin:6px 0}
+.field-voice .btn{white-space:normal;text-align:left;min-height:44px;max-width:100%;padding:6px 8px}
+.field-voice .i{width:19px;height:19px}.field-voice .mic{display:inline-flex;flex:none}
+.field-voice .live{background:var(--greentint)}
+.field-status{font-size:15px;line-height:1.4;color:var(--ink2);overflow-wrap:anywhere}
 .pb td select.f,.pb td input{padding:10px 12px}
 @media(max-width:420px){.pb tr{display:grid}.pb th{width:auto;padding-bottom:0;border-bottom:0}.pb td{padding-top:4px}}
 
@@ -517,23 +522,140 @@ function speak(txt,onEnd){stopSpeak(true);reading=true;Orb.set("speaking");
  const u=new SpeechSynthesisUtterance(txt);u.lang=SPEECH[S.lang];u.rate=.92;u.onboundary=()=>Orb.pulse(.5);u.onend=u.onerror=end;speechSynthesis.cancel();speechSynthesis.speak(u)}
 function stopSpeak(quiet){try{cap.tts&&cap.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(reading){reading=false;if(!quiet)Orb.set("idle")}}
 
-/* listening — one engine for both the story and spoken answers */
-let rec=null,listening=false,dictBound=false,sink=null;
-function listen(handlers){sink=handlers;
- if(cap.dict){const d=cap.dict;let p;try{p=d.start()}catch(e){handlers.fail();return}
-  if(!dictBound){dictBound=true;d.onPartial&&d.onPartial(({text})=>{Orb.pulse(.35);sink&&sink.partial(text)});d.onFinal&&d.onFinal(({text})=>{Orb.pulse(.6);sink&&sink.final(text)});
-   d.onState&&d.onState(({state})=>{if(state==="listening"){listening=true;Orb.set("listening")}else if(listening){listening=false;Orb.set("idle");sink&&sink.end()}})}
-  listening=true;Orb.set("listening");Promise.resolve(p).catch(()=>{listening=false;Orb.set("idle");handlers.fail()});return}
- if(!SR){handlers.fail("none");return}
- try{rec=new SR();rec.lang=SPEECH[S.lang];rec.interimResults=true;rec.continuous=!handlers.short;
-  rec.onresult=e=>{let tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){Orb.pulse(.6);sink.final(x[0].transcript)}else tmp+=x[0].transcript}if(tmp){Orb.pulse(.3);sink.partial(tmp)}};
-  rec.onerror=e=>{const bad=e.error!=="aborted"&&e.error!=="no-speech";rec=null;listening=false;Orb.set("idle");bad?sink.fail():sink.end()};
-  rec.onend=()=>{if(listening){listening=false;Orb.set("idle");sink.end()}rec=null};
-  rec.start();listening=true;Orb.set("listening")}catch(e){listening=false;handlers.fail()}}
-function stopListen(){if(cap.dict&&listening){try{cap.dict.stop()}catch(e){}}if(rec){try{rec.stop()}catch(e){}}const was=listening;listening=false;Orb.set("idle");if(was&&sink)sink.end()}
+/* listening — one engine for the story, fields, and spoken answers */
+let rec=null,listening=false,dictBound=false,sink=null,stopping=false;
+function finishListen(handlers,result){
+ if(sink!==handlers)return;
+ rec=null;sink=null;listening=false;stopping=false;Orb.set("idle");
+ if(result==="end")handlers.end();else if(result==="cancel")handlers.cancel?.();else handlers.fail(result);
+}
+function listen(handlers){
+ if(!SR&&!cap.dict){handlers.fail("none");return}
+ sink=handlers;listening=true;Orb.set("listening");
+ if(cap.dict){
+  const d=cap.dict;
+  if(!dictBound){
+   dictBound=true;
+   d.onPartial?.(({text})=>{if(sink){Orb.pulse(.35);sink.partial(text)}});
+   d.onFinal?.(({text})=>{if(sink){Orb.pulse(.6);sink.final(text)}});
+   d.onState?.(({state})=>{if(sink&&["idle","stopped"].includes(state))finishListen(sink,"end")});
+  }
+  try{Promise.resolve(d.start()).catch(()=>finishListen(handlers,"blocked"))}catch(e){finishListen(handlers,"blocked")}
+  return;
+ }
+ try{
+  const current=new SR();rec=current;
+  current.lang=SPEECH[S.lang];current.interimResults=true;current.continuous=!handlers.short;
+  current.onresult=e=>{
+   if(rec!==current)return;
+   const partial=[];
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const result=e.results[i];
+    if(result.isFinal){Orb.pulse(.6);handlers.final(result[0].transcript)}else partial.push(result[0].transcript);
+   }
+   if(partial.length){Orb.pulse(.3);handlers.partial(partial.join(" "))}
+  };
+  current.onerror=e=>finishListen(handlers,e.error==="no-speech"?"end":"blocked");
+  current.onend=()=>finishListen(handlers,"end");
+  current.start();
+ }catch(e){finishListen(handlers,"blocked")}
+}
+function stopListen(){
+ if(!sink||stopping)return;
+ stopping=true;
+ const active=sink;
+ try{
+  if(rec)rec.stop();
+  else {
+   Promise.resolve(cap.dict.stop()).catch(()=>finishListen(active,"end"));
+   setTimeout(()=>finishListen(active,"end"),1000);
+  }
+ }catch(e){finishListen(active,"end")}
+}
+function cancelListen(){
+ if(!sink)return;
+ const active=sink, current=rec;
+ finishListen(active,"cancel");
+ try{if(current)current.abort();else cap.dict?.stop()}catch(e){}
+}
 
 /* ================= understanding what was said ================= */
 const digits=s=>s.replace(/[०-९]/g,d=>"०१२३४५६७८९".indexOf(d)).replace(/[௦-௯]/g,d=>"௦௧௨௩௪௫௬௭௮௯".indexOf(d));
+const digitWords={
+ en:"zero one two three four five six seven eight nine".split(" "),
+ hi:"शून्य एक दो तीन चार पाँच छह सात आठ नौ".split(" "),
+ ta:"பூஜ்ஜியம் ஒன்று இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது".split(" ")
+};
+const teenWords="ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const tensWords="twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const amountScales={thousand:1000,lakh:100000,lakhs:100000,crore:10000000,crores:10000000,million:1000000};
+function spokenDigits(text){
+ const words=digits(text).trim().toLowerCase().split(/\s+/u);
+ if(words.length>15)return "";
+ const parts=words.map(word=>{
+  if(/^\d+$/u.test(word))return word;
+  const alias={oh:"0","पांच":"5","छः":"6","பூச்சியம்":"0","ஒரு":"1","இரு":"2"};
+  if(Object.hasOwn(alias,word))return alias[word];
+  for(const set of Object.values(digitWords)){
+   const index=set.indexOf(word);if(index>=0)return String(index);
+  }
+  return "";
+ });
+ return parts.every(Boolean)?parts.join(""):"";
+}
+function smallAmount(words){
+ let value=0;
+ if(words[1]==="hundred"&&digitWords.en.indexOf(words[0])>0){
+  value=digitWords.en.indexOf(words[0])*100;
+  words=words.slice(2);
+  if(words[0]==="and"&&words.length>1)words=words.slice(1);
+ }
+ if(!words.length)return value;
+ if(words.length===1){
+  const unit=digitWords.en.indexOf(words[0]), teen=teenWords.indexOf(words[0]), ten=tensWords.indexOf(words[0]);
+  if(unit>=0)return value+unit;
+  if(teen>=0)return value+10+teen;
+  if(ten>=0)return value+(2+ten)*10;
+ }
+ const ten=tensWords.indexOf(words[0]), unit=digitWords.en.indexOf(words[1]);
+ return words.length===2&&ten>=0&&unit>0?value+(2+ten)*10+unit:null;
+}
+function parseSpokenAmount(value){
+ const phrase=digits(value.normalize("NFC")).trim().toLowerCase().replace(/[.!?।…]+$/u,"").trim()
+  .replace(/^(?:₹|rs\.?|inr)\s*/u,"").replace(/\s*(?:rupees?|रुपये|रुपए|ரூபாய்)$/u,"");
+ if(/^(?:\d+|\d{1,3}(?:,\d{2})*,\d{3}|\d{1,3}(?:,\d{3})+)$/u.test(phrase)){
+  const number=phrase.replace(/,/g,"");return number.length<=9?String(Number(number)):"";
+ }
+ const justDigits=spokenDigits(phrase);
+ if(justDigits)return justDigits.length<=9?String(Number(justDigits)):"";
+ const local={"पाँच सौ":500,"पांच सौ":500,"सात सौ पचास":750,"एक हज़ार":1000,"एक हजार":1000,
+  "ஐந்நூறு":500,"ஐநூறு":500,"எழுநூற்று ஐம்பது":750,"ஆயிரம்":1000};
+ if(Object.hasOwn(local,phrase))return String(local[phrase]);
+ const hindiHundreds=phrase.match(/^(.+?)\s+सौ$/u);
+ if(hindiHundreds){const unit=spokenDigits(hindiHundreds[1]);if(/^\d$/u.test(unit))return String(Number(unit)*100)}
+ let total=0, lastScale=Infinity, group=[];
+ for(const word of phrase.split(/[ -]+/u)){
+  if(!Object.hasOwn(amountScales,word)){group.push(word);continue}
+  const scale=amountScales[word],part=smallAmount(group);
+  if(!part||scale>=lastScale)return "";
+  total+=part*scale;lastScale=scale;group=[];
+ }
+ if(total&&group[0]==="and")group=group.slice(1);
+ const part=smallAmount(group);
+ return part===null||total+part>999999999?"":String(total+part);
+}
+const spokenSeparators={"forward slash":"/",slash:"/",dot:".",period:".",underscore:"_",hyphen:"-",dash:"-",colon:":",at:"@",
+ "डॉट":".","स्लैश":"/","अंडरस्कोर":"_","पுள்ளி":".","ஸ்லாஷ்":"/","அண்டர்ஸ்கோர்":"_"};
+const separatorPattern=new RegExp(`(?<!\\S)(?:${Object.keys(spokenSeparators).join("|")})(?!\\S)`,"giu");
+function formatSpokenIdentifier(heard){
+ const text=heard.replace(/[.!?।…]+$/u,"").trim();
+ const explicitPlus=text.startsWith("+");
+ const phone=spokenDigits(explicitPlus?text.slice(1):text);
+ if(phone&&phone.length<=15)return (explicitPlus?"+":"")+phone;
+ const written=text.replace(separatorPattern,word=>spokenSeparators[word.toLowerCase()])
+  .replace(/\s*([./_:@-])\s*/gu,"$1");
+ return /^(?:https?:\/\/\S+|@[\p{L}\p{N}_.-]+|[^\s/]+\.[\p{L}]{2,}(?:\/\S*)?)$/u.test(written)?written:heard;
+}
 function findAmount(s){s=digits(s);const m=s.match(/(?:₹|rs\.?|inr)\s*(\d[\d,]*)/i)||s.match(/(\d[\d,]*)\s*(?:rupees?|rupaye|रुपये|रुपए|रुपया|रु\.?|ரூபாய்|ரூ)/i);return m?m[1].replace(/,/g,""):""}
 const has=(s,a)=>a.some(w=>s.includes(w));
 function extract(){const s=S.text.toLowerCase(),f=S.f,e=S.edited;
@@ -715,7 +837,7 @@ function intakeReview(){
   <button class="btn sec" data-act="copyIntake">${ic("copy")}${w.copy}</button><div id="done" role="status"></div>
   <a class="btn pri" href="${tip?reportSite:PORTAL}" target="_blank" rel="noopener noreferrer">${ic("ext")}${tip?w.officialTip:w.officialReport}</a>
   <div class="transcript report-story">${esc(S.text)}</div>
-  <div><label class="lbl" for="indicator">${w.identifier}</label><input id="indicator" maxlength="400" spellcheck="false" autocomplete="off" value="${esc(S.indicator)}"></div>
+  <div><label class="lbl" for="indicator">${w.identifier}</label><input id="indicator" maxlength="400" spellcheck="false" autocomplete="off" value="${esc(S.indicator)}">${fieldVoice("indicator")}</div>
   ${!child&&!loss?`<button class="btn link" data-act="switchIntent">${tip?w.switchReport:w.switchTip}</button>`:""}
   ${!child&&!tip?`<button class="btn link" data-go="check">${w.detailed}</button>`:""}
   ${backBtn("tell",t().edit)}</div>`;
@@ -733,6 +855,32 @@ const ansWord=v=>v?t()[v]:"—";
 const sel=(id,arr,v)=>`<select class="f" id="${id}"><option value="-1"${v<0?" selected":""}>${t().notMentioned}</option>${arr.map((o,i)=>`<option value="${i}"${i===v?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
 const rupee=a=>a?"₹"+Number(a).toLocaleString("en-IN"):t().notMentioned;
 const voiceToggle=()=>canRead()?`<label class="toggle"><input type="checkbox" id="voiceOn"${S.voice?" checked":""}>${ic("speaker")}<span>${t().voiceOn}</span></label>`:"";
+const FIELD_VOICE={
+ en:{tx:"Dictate story",tx2:"Dictate corrected story",amt:"Say amount",indicator:"Say number, link or username",
+  amountHint:"Say the amount in whole rupees, or say each digit.",replaceHint:"Speak the full corrected story to replace the text above.",
+  identifierHint:"Say the suspicious details, then check the spelling. Leave out PINs and one-time codes.",
+  privacy:"Your browser may send audio to its speech service.",added:"Voice entry added. Please check it.",
+  retry:"We couldn’t hear that. Try again or type above.",blocked:"Microphone unavailable. Try again or type above.",
+  badAmount:"We couldn’t read that as an amount. Say each digit, or type the amount."},
+ hi:{tx:"बोलकर बताएँ",tx2:"सही घटना फिर बोलें",amt:"रकम बोलें",indicator:"नंबर, लिंक या यूज़रनेम बोलें",
+  amountHint:"रकम पूरे रुपयों में या एक-एक अंक बोलें।",replaceHint:"ऊपर का पाठ बदलने के लिए पूरी सही घटना फिर बोलें।",
+  identifierHint:"संदिग्ध जानकारी बोलें, फिर जाँच लें। PIN और OTP न बताएँ।",
+  privacy:"आपका ब्राउज़र ऑडियो अपनी वॉइस सेवा को भेज सकता है।",added:"बोली गई जानकारी जोड़ दी गई है। कृपया जाँच लें।",
+  retry:"सुनाई नहीं दिया। फिर बोलें या ऊपर लिखें।",blocked:"माइक्रोफ़ोन उपलब्ध नहीं है। फिर कोशिश करें या ऊपर लिखें।",
+  badAmount:"रकम समझ नहीं आई। एक-एक अंक बोलें या रकम लिखें।"},
+ ta:{tx:"நடந்ததைச் சொல்லுங்கள்",tx2:"திருத்திய விவரத்தைச் சொல்லுங்கள்",amt:"தொகையைச் சொல்லுங்கள்",indicator:"எண், இணைப்பு அல்லது பயனர் பெயரைச் சொல்லுங்கள்",
+  amountHint:"தொகையை முழு ரூபாயாக அல்லது ஒவ்வொரு இலக்கமாகச் சொல்லுங்கள்.",replaceHint:"மேலுள்ள உரையை மாற்ற, திருத்திய விவரத்தை முழுவதுமாகச் சொல்லுங்கள்.",
+  identifierHint:"சந்தேகமான விவரத்தைச் சொல்லி எழுத்தைச் சரிபாருங்கள். PIN அல்லது OTP எண்களைச் சொல்லாதீர்கள்.",
+  privacy:"உங்கள் உலாவி ஒலியை அதன் குரல் சேவைக்கு அனுப்பலாம்.",added:"குரல் பதிவு சேர்க்கப்பட்டது. சரிபார்க்கவும்.",
+  retry:"கேட்கவில்லை. மீண்டும் சொல்லுங்கள் அல்லது மேலே தட்டச்சு செய்யுங்கள்.",blocked:"மைக்ரோஃபோன் கிடைக்கவில்லை. மீண்டும் முயலுங்கள் அல்லது மேலே தட்டச்சு செய்யுங்கள்.",
+  badAmount:"தொகையைப் புரிந்துகொள்ள முடியவில்லை. ஒவ்வொரு இலக்கமாகச் சொல்லுங்கள் அல்லது தொகையைத் தட்டச்சு செய்யுங்கள்."}
+};
+function fieldVoice(field){
+ const words=FIELD_VOICE[S.lang];
+ const hint=field==="amt"?words.amountHint:field==="indicator"?words.identifierHint:words.replaceHint;
+ return `<div class="field-voice"><button type="button" class="btn sec sm" data-dictate="${field}" aria-controls="${field}" aria-describedby="${field}-voice-hint ${field}-voice-privacy" aria-pressed="false"><span class="mic">${ic("mic")}</span><span class="lb">${words[field]}</span></button>
+  <p class="field-status" id="${field}-voice-hint">${hint}</p><p class="field-status" id="${field}-voice-privacy">${words.privacy}</p><p class="field-status" id="${field}-voice-status" role="status"></p></div>`;
+}
 
 /* ================= screens ================= */
 const STAGE={start:204,tell:250,q:190,advice:112,help:0,check:0,plan:0,summary:0};
@@ -776,18 +924,18 @@ tell:()=>`<div class="stack">${S.intent?"":prog(1)}
  :`<p class="note">${ic("lock")}<span>${t().micNote}</span></p><button class="btn talk" id="micBtn" aria-pressed="false"><span class="mic">${ic("mic")}</span><span class="lb">${t().speak}</span></button>`}
  <div id="micMsg"></div>
  <div class="transcript" id="live" ${S.intent&&(!S.text||S.typed)?"hidden":""} data-empty="${esc(t().transcriptEmpty)}">${esc(S.text)}</div>
- <details class="type" id="typeBox"${S.typed||!SR&&!cap.dict&&!S.practice?" open":""}><summary>${ic("key")}${t().typeHere}</summary><label class="sr" for="tx">${t().typeHere}</label><textarea id="tx">${esc(S.text)}</textarea></details>
+ <details class="type" id="typeBox"${S.typed||!SR&&!cap.dict&&!S.practice?" open":""}><summary>${ic("key")}${t().typeHere}</summary><label class="sr" for="tx">${t().typeHere}</label><textarea id="tx">${esc(S.text)}</textarea>${fieldVoice("tx")}</details>
  <div id="err"></div>
  <button class="btn pri" data-act="toCheck">${S.intent?intake().review:t().next}${ic("next")}</button>${backBtn("start")}</div>`,
 check:()=>{const f=S.f,tt=t();return `<div class="stack">${prog(2)}
  <h1 tabindex="-1">${tt.checkH}</h1><p class="lede">${tt.checkP}</p>
  ${S.practice?`<div class="alert ${S.fixed?"ok":"tip"}" id="ptask" role="status">${ic(S.fixed?"check":"info")}<span>${S.fixed?tt.fixedGood:tt.practiceFix}</span></div>`:""}
  <div class="pb"><div class="ph"><span>${tt.detailsH}</span><span>${tt.detailsSub}</span></div><table><tbody>
-  <tr><th scope="row"><label for="amt">${tt.amount} (₹)</label></th><td><div class="amtin"><b aria-hidden="true">₹</b><input id="amt" inputmode="numeric" autocomplete="off" value="${esc(f.amount)}" placeholder="0"></div></td></tr>
+  <tr><th scope="row"><label for="amt">${tt.amount} (₹)</label></th><td><div class="amtin"><b aria-hidden="true">₹</b><input id="amt" inputmode="numeric" autocomplete="off" value="${esc(f.amount)}" placeholder="0"></div>${fieldVoice("amt")}</td></tr>
   <tr><th scope="row"><label for="paid">${tt.paidBy}</label></th><td>${sel("paid",tt.paid,f.paid)}</td></tr>
   <tr><th scope="row"><label for="via">${tt.contact}</label></th><td>${sel("via",tt.via,f.via)}</td></tr>
   <tr><th scope="row"><label for="kind">${tt.kind}</label></th><td>${sel("kind",tt.kinds,f.kind)}</td></tr></tbody></table></div>
- <div><label class="lbl" for="tx2">${tt.yourWords}</label><textarea id="tx2">${esc(S.text)}</textarea></div>
+ <div><label class="lbl" for="tx2">${tt.yourWords}</label><textarea id="tx2">${esc(S.text)}</textarea>${fieldVoice("tx2")}</div>
  <div id="err"></div><button class="btn pri" data-act="toQ">${ic("check")}${tt.looksRight}</button>${backBtn("tell")}</div>`},
 q:()=>{const i=S.q,tt=t(),[qq,hint]=tt.qs[i],v=S.ans[i];return `<div class="stack">${prog(3)}
  <p class="note" style="font-weight:600">${tt.qOf.replace("{n}",i+1)}</p><h1 tabindex="-1" id="qh">${qq}</h1>
@@ -834,6 +982,7 @@ function shell(){const tt=t();
  ${!["help","callDemo","requests","advice"].includes(S.screen)?`<div class="urgent"><div class="in"><p>${tt.urgentBar}</p><button class="btn red sm" data-act="help">${ic("phone")}${tt.urgentBtn}</button></div></div>`:""}
  ${S.practice?`<div class="prac"><div class="in">${ic("book")}<span>${tt.practiceBanner}</span><button class="btn link" style="color:var(--amber)" data-act="exitPractice">${tt.exitPractice}</button></div></div>`:""}`}
 function render(focus=true){
+ cancelListen();
  if(!Object.prototype.hasOwnProperty.call(V,S.screen))S.screen="start";
  if(S.screen==="advice"&&!Object.prototype.hasOwnProperty.call(REQUESTS,S.request))S.screen="requests";
  document.documentElement.lang=S.lang;shell();$("#stage").toggleAttribute("data-short",S.screen==="start"||S.screen==="tell"&&!!S.intent);Orb.show(STAGE[S.screen]||0);if(!listening&&!reading)Orb.set("idle");
@@ -841,16 +990,44 @@ function render(focus=true){
  if(focus){const h=$("#main h1");if(h){h.focus({preventScroll:true});window.scrollTo(0,0)}}}
 function go(to){stopAll();if(to==="qprev"){S.q--;to="q"}else if(to==="qlast"){S.q=2;to="q"}else if(/^q\d$/.test(to)){S.q=+to[1];to="q"}
  if(to==="help"&&S.screen!=="help")S.prev=S.screen;S.screen=to;render();say($("#main h1")?.textContent||"");
- if(to==="q"&&S.voice&&canRead())setTimeout(()=>{if(S.screen==="q")speak(t().qs[S.q][0])},350)}
+ if(to==="q"&&S.voice&&canRead()){const question=S.q;setTimeout(()=>{if(S.screen==="q"&&S.q===question&&!listening)speak(t().qs[question][0])},350)}}
 
 /* ================= tell: speaking the story ================= */
 function setTalk(btn,on,labelOff){if(!btn)return;btn.classList.toggle("live",on);btn.setAttribute("aria-pressed",on);btn.querySelector(".mic").innerHTML=ic(on?"stop":"mic");btn.querySelector(".lb").textContent=on?t().stopListening:labelOff}
 function micFail(kind){const m=$("#micMsg");if(m)m.innerHTML=`<div class="alert err" role="alert">${ic("alert")}<span>${kind==="none"?t().micNone:t().micFail}</span></div>`;const d=$("#typeBox");if(d){d.open=true;$("#tx").focus()}}
 function addText(s){s=s.trim();if(!s)return;S.caseChoice=null;S.text=(S.text?S.text.replace(/\s+$/,"")+" ":"")+s;const tx=$("#tx");if(tx)tx.value=S.text;const lv=$("#live");if(lv){lv.hidden=false;lv.textContent=S.text}save()}
-function toggleStory(){const b=$("#micBtn");if(listening){stopListen();return}$("#micMsg").innerHTML="";stopSpeak();
+function toggleStory(){const b=$("#micBtn");if(b.getAttribute("aria-pressed")==="true"){stopListen();return}cancelListen();$("#micMsg").innerHTML="";stopSpeak();
  listen({partial:x=>{const lv=$("#live");if(lv){lv.hidden=false;lv.innerHTML=esc(S.text)+(S.text?" ":"")+`<span class="live">${esc(x)}</span>`}},final:addText,
+  cancel:()=>{setTalk(b,false,t().speak);const lv=$("#live");if(lv)lv.textContent=S.text},
   end:()=>{setTalk($("#micBtn"),false,t().speak);const lv=$("#live");if(lv)lv.textContent=S.text;say(t().stopped)},fail:k=>{setTalk($("#micBtn"),false,t().speak);micFail(k)}});
  if(listening){setTalk(b,true,t().speak);shout(t().orb.listening)}}
+function toggleFieldVoice(button){
+ if(button.getAttribute("aria-pressed")==="true"){stopListen();return}
+ stopAll();
+ const field=button.dataset.dictate, input=document.getElementById(field);
+ const status=document.getElementById(`${field}-voice-status`), words=FIELD_VOICE[S.lang];
+ const chunks=[];
+ const reset=()=>setTalk(button,false,words[field]);
+ status.textContent="";
+ listen({
+  short:field==="amt"||field==="indicator",partial:()=>{},final:text=>chunks.push(text),cancel:reset,
+  fail:()=>{reset();status.textContent=words.blocked},
+  end:()=>{
+   reset();
+   const heard=chunks.join(" ").trim();
+   if(!heard){status.textContent=words.retry;return}
+   let value=heard;
+   if(field==="amt"){
+    value=parseSpokenAmount(heard);
+    if(!value){status.textContent=words.badAmount;return}
+   }else if(field==="indicator")value=formatSpokenIdentifier(heard).slice(0,input.maxLength);
+   input.value=value;
+   input.dispatchEvent(new Event("input",{bubbles:true}));
+   status.textContent=words.added;
+  }
+ });
+ if(listening){setTalk(button,true,words[field]);shout(t().orb.listening)}
+}
 let playTimer=null,pulseTimer=null;
 function playExample(){const b=$("#play"),lv=$("#live"),tx=$("#tx"),words=t().example.split(" ");S.text="";lv.textContent="";let i=0;b.disabled=true;b.querySelector(".lb").textContent=t().playingExample;shout(t().playingExample);Orb.set("listening");
  const done=()=>{S.text=t().example;lv.textContent=S.text;tx.value=S.text;save();b.disabled=false;b.querySelector(".lb").textContent=t().playExample;Orb.set("idle");say(t().exampleDone)};
@@ -858,11 +1035,11 @@ function playExample(){const b=$("#play"),lv=$("#live"),tx=$("#tx"),words=t().ex
 
 /* ================= questions: answer by voice ================= */
 function choose(k,announce){S.ans[S.q]=k;render(false);$(`[data-ans="${k}"]`).focus();if(k==="ns")say(t().howCheck+". "+t().qs[S.q][1]);else if(announce)say(t().heardAns.replace("{a}",t()[k]))}
-function toggleAnswer(){const b=$("#ansMic");if(listening){stopListen();return}stopSpeak();$("#micMsg").innerHTML="";let got=null;
- listen({short:true,partial:x=>{const k=parseAnswer(x);if(k)got=k},final:x=>{const k=parseAnswer(x);if(k)got=k},
+function toggleAnswer(){const b=$("#ansMic");if(b.getAttribute("aria-pressed")==="true"){stopListen();return}cancelListen();stopSpeak();$("#micMsg").innerHTML="";let got=null;
+ listen({short:true,partial:()=>{},final:x=>{got=parseAnswer(x)},cancel:()=>setTalk(b,false,t().answerVoice),
   end:()=>{setTalk($("#ansMic"),false,t().answerVoice);if(got)choose(got,true);else{const m=$("#micMsg");if(m)m.innerHTML=`<div class="alert tip" role="status">${ic("info")}<span>${t().notUnderstood}</span></div>`}},
   fail:k=>{setTalk($("#ansMic"),false,t().answerVoice);micFail(k)}});
- if(listening){setTalk(b,true,t().answerVoice);shout(t().sayAnswer);if(!cap.dict&&rec)setTimeout(()=>{if(listening&&!got)stopListen()},6000)}}
+ if(listening){setTalk(b,true,t().answerVoice);shout(t().sayAnswer);const current=rec;if(current)setTimeout(()=>{if(rec===current&&!got)stopListen()},6000)}}
 
 /* ================= read aloud ================= */
 function readText(){const p=plan(),tt=t();return [tt.lv[p.level]+".",tt.planH+": "+tt.A[p.list[0]].join(". "),tt.then+":",...p.list.slice(1).map((k,i)=>`${i+2}. ${tt.A[k].join(". ")}`)].join("\n")}
@@ -902,7 +1079,7 @@ function listenAdvice(){
  };
  try{engine.speak(speech)}catch(e){speech.onerror()}
 }
-function stopAll(){stopAdvice();if(listening)stopListen();if(reading)stopSpeak();if(playTimer){clearInterval(playTimer);playTimer=null;if(S.practice&&S.screen==="tell")S.text=t().example}}
+function stopAll(){stopAdvice();cancelListen();if(reading)stopSpeak();if(playTimer){clearInterval(playTimer);playTimer=null;if(S.practice&&S.screen==="tell")S.text=t().example}}
 
 /* ================= copy / download ================= */
 async function copy(txt=summaryText()){const out=$("#done");try{await navigator.clipboard.writeText(txt);out.innerHTML=`<div class="alert ok">${ic("check")}<span>${t().copied}</span></div>`}catch(e){
@@ -917,7 +1094,8 @@ function err(m){const e=$("#err");if(e)e.innerHTML=`<div class="alert err" role=
 function onAmount(v){const old=S.f.amount;v=digits(v).replace(/[^\d]/g,"");S.f.amount=v;S.edited.amount=true;
  if(old&&v&&old!==v){const re=new RegExp("(₹\\s*|rs\\.?\\s*)?(?<!\\d)"+Number(old).toLocaleString("en-IN").replace(/,/g,",?")+"(?!\\d)","i");const txt=digits(S.text);if(re.test(txt)){S.text=txt.replace(re,(m,p)=>(p||"")+v);const t2=$("#tx2");if(t2)t2.value=S.text}}
  if(S.practice){const was=S.fixed;S.fixed=v==="500";const pt=$("#ptask");if(pt&&was!==S.fixed){pt.className="alert "+(S.fixed?"ok":"tip");pt.innerHTML=ic(S.fixed?"check":"info")+`<span>${S.fixed?t().fixedGood:t().practiceFix}</span>`}}save()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act],[data-go],[data-ans],[data-request],#micBtn,#play,#read,#ansMic,#again");if(!b)return;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act],[data-go],[data-ans],[data-request],[data-dictate],#micBtn,#play,#read,#ansMic,#again");if(!b)return;
+ if(b.dataset.dictate)return toggleFieldVoice(b);
  if(b.dataset.go){go(b.dataset.go);return}
  if(b.dataset.request){S.request=b.dataset.request;go("advice");return}
  if(b.id==="micBtn")return toggleStory();if(b.id==="play")return playExample();if(b.id==="read")return toggleRead();if(b.id==="ansMic")return toggleAnswer();

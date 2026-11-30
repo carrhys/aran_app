@@ -30,7 +30,7 @@ For local UI edits, you can set `ARAN_UI_FILE` in `.env` to an absolute path to 
 
 ### With a microphone
 
-Open localhost or HTTPS in a browser that supports speech recognition. Choose English, Hindi, or Tamil, then select **Tell us what happened** and use the microphone. Try a fictional story about someone pretending to be from your bank and asking for a UPI payment. Check the transcript and choose the scenario that fits to see the next action. The microphone and read-aloud depend on browser support.
+Open localhost or HTTPS in a browser that supports speech recognition. Choose English, Hindi, or Tamil, then select **Tell us what happened** and use the microphone. Try a fictional story about someone pretending to be from your bank and asking for a UPI payment. Each text field also has its own microphone, including the suspicious number, link or username, the amount, and the corrected story. Check the captured text before using it. The microphone and read-aloud depend on browser support.
 
 ### Without a microphone
 

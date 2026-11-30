@@ -59,13 +59,14 @@ function UrgentHelp() {
   )
 }
 
-function VoiceTurn({ label, hint, hintLanguage, mode, message, onSpeak, practice }: {
+function VoiceTurn({ label, hint, hintLanguage, mode, message, onSpeak, practice, disabled = false }: {
   label: string
   hint: string
   hintLanguage?: SpeechLanguage
   mode: ReturnType<typeof useVoice>['mode']
   message: string
   onSpeak: () => void
+  disabled?: boolean
   practice?: { label: string; onClick: () => void }[]
 }) {
   const busy = mode !== 'idle'
@@ -73,7 +74,7 @@ function VoiceTurn({ label, hint, hintLanguage, mode, message, onSpeak, practice
   return (
     <div className="voice-turn">
       <div className="voice-area" data-listening={busy}>
-        <button type="button" onClick={onSpeak} disabled={mode === 'finishing'} aria-describedby="voice-hint speech-privacy" className="mic-button">
+        <button type="button" onClick={onSpeak} disabled={disabled || mode === 'finishing'} aria-describedby="voice-hint speech-privacy" className="mic-button">
           <span className="mic-icon">{busy ? <Square size={24} aria-hidden="true" /> : <Mic size={31} aria-hidden="true" />}</span>
           <span>{caption}</span>
         </button>
@@ -84,7 +85,7 @@ function VoiceTurn({ label, hint, hintLanguage, mode, message, onSpeak, practice
       {practice && <div className="practice-turn" role="group" aria-label="Try a sample voice reply">
         <p>Try a sample voice reply</p>
         <div className="flex flex-wrap gap-2">
-          {practice.map((reply) => <button key={reply.label} type="button" className="secondary" disabled={busy} onClick={reply.onClick}><Play size={15} aria-hidden="true" /> {reply.label}</button>)}
+          {practice.map((reply) => <button key={reply.label} type="button" className="secondary" disabled={disabled || busy} onClick={reply.onClick}><Play size={15} aria-hidden="true" /> {reply.label}</button>)}
         </div>
       </div>}
     </div>
@@ -97,6 +98,7 @@ export function App() {
   const [replaceOnDictation, setReplaceOnDictation] = useState(false)
   const [amount, setAmount] = useState('')
   const [language, setLanguage] = useState<SpeechLanguage>('en-IN')
+  const [voiceTarget, setVoiceTarget] = useState<'turn' | 'story' | 'amount'>('turn')
   const [money, setMoney] = useState<Answer>()
   const [access, setAccess] = useState<Answer>()
   const [demo, setDemo] = useState(false)
@@ -203,9 +205,37 @@ export function App() {
   }
 
   function capture() {
+    setVoiceTarget('turn')
     setNotice('')
     setError('')
     voice.dictate((text) => voiceReply(text, true), stage === 0)
+  }
+
+  function changeTranscript(text: string) {
+    setDraft(text)
+    setAmount(suggestedAmount(text))
+    setError('')
+  }
+
+  function captureField(field: 'story' | 'amount') {
+    setVoiceTarget(field)
+    setNotice('')
+    setError('')
+    voice.dictate((text) => {
+      if (field === 'story') {
+        changeTranscript(redactDescription(text))
+        setNotice('Voice entry added. Please check your story.')
+        return
+      }
+      const value = spokenAmount(text) ?? spokenAmount(`change amount to ${text}`)
+      if (value === undefined) {
+        setNotice('We couldn’t read that as an amount. Try again or type the amount.')
+        return
+      }
+      setAmount(value)
+      setDraft((previous) => updateStoryAmount(previous, value))
+      setNotice(`Amount changed to ₹${value}. Check it before continuing.`)
+    }, field === 'story')
   }
 
   function editStory() {
@@ -276,7 +306,16 @@ export function App() {
 
   const questionName = stage === 2 ? 'money' : 'access'
   const questionAnswer = stage === 2 ? money : access
-  const voiceFeedback = { mode: voice.mode, message: notice || voice.voiceMessage, onSpeak: capture }
+  const voiceFeedback = { mode: voiceTarget === 'turn' ? voice.mode : 'idle' as const, message: notice || voice.voiceMessage, onSpeak: capture, disabled: busy && voiceTarget !== 'turn' }
+  const fieldButton = (field: 'story' | 'amount', label: string) => {
+    const active = busy && voiceTarget === field
+    return <button type="button" className="text-action" onClick={() => captureField(field)}
+      disabled={busy && (!active || voice.mode === 'finishing')} aria-controls={field === 'story' ? 'review-description' : 'amount'}
+      aria-describedby="speech-privacy" aria-pressed={active}>
+      {active ? <Square size={17} aria-hidden="true" /> : <Mic size={17} aria-hidden="true" />}
+      {active ? ({ starting: 'Cancel microphone', listening: 'Stop listening', finishing: 'Finishing…', idle: label })[voice.mode] : label}
+    </button>
+  }
 
   return (
     <>
@@ -342,9 +381,11 @@ export function App() {
                   {demo && <p className="practice-task">Practice task. The actual payment was ₹500. Correct the ₹750 in the example.</p>}
                   <VoiceTurn label="Say a correction or confirm" hint={`“${phrases.correct}” · “${phrases.confirm}” · “${phrases.edit}”`} hintLanguage={language} {...voiceFeedback} practice={practiceReplies(phrases.correct, phrases.confirm)} />
                   <label className="editor-label flex items-center" htmlFor="review-description">Review your words</label>
-                  <textarea id="review-description" ref={editor} value={draft} onChange={(event) => { setDraft(event.target.value); setAmount(suggestedAmount(event.target.value)); setError('') }} maxLength={MAX_LENGTH} rows={3} aria-invalid={Boolean(error)} />
+                  <textarea id="review-description" ref={editor} value={draft} onChange={(event) => changeTranscript(event.target.value)} maxLength={MAX_LENGTH} rows={3} aria-invalid={Boolean(error)} />
+                  {fieldButton('story', 'Dictate corrected story')}
                   <label className="editor-label flex items-center" htmlFor="amount">Amount mentioned (₹)</label>
                   <input id="amount" className="amount-input" inputMode="numeric" value={amount} onChange={(event) => setAmount(rupeeDigits(event.target.value).replace(/\D/gu, '').slice(0, 9))} />
+                  {fieldButton('amount', 'Say amount')}
                   {error && <p className="error" role="alert">{error}</p>}
                   <div className="actions">
                     <button type="button" className="secondary" onClick={() => navigate(0)}><ArrowLeft size={18} aria-hidden="true" /> Add to story</button>
