@@ -19,12 +19,17 @@ jobs:
       - name: Start from a clean checkout
         run: |
           test ! -e .env
-          docker compose up --build --wait
+          docker compose up --build --wait --wait-timeout 60
           curl --fail --silent --show-error http://localhost:3000/ --output /tmp/aran-served.html
           cmp public/aran.html /tmp/aran-served.html
       - name: Show container logs
         if: failure()
-        run: docker compose logs
+        run: |
+          docker compose logs
+          container_id=$(docker compose ps -aq aran)
+          if [ -n "$container_id" ]; then
+            docker inspect --format '{{json .State.Health}}' "$container_id"
+          fi
       - name: Stop containers
         if: always()
         run: docker compose down
