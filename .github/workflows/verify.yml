@@ -1,0 +1,30 @@
+name: Verify ARAN
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Start from a clean checkout
+        run: |
+          test ! -e .env
+          docker compose up --build --wait
+          curl --fail --silent --show-error http://localhost:3000/ --output /tmp/aran-served.html
+          cmp public/aran.html /tmp/aran-served.html
+      - name: Show container logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop containers
+        if: always()
+        run: docker compose down

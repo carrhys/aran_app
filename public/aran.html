@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARAN · Scam help</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Anek+Devanagari:wght@400;500;600;700&family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: a calm helpline volunteer you talk to; plain words, one thing at a time, urgency only where it is real.
+   IDEA: the cybercrime complaint form, replaced by a phone-call-like conversation; what you said is "entered" like rows in a bank passbook you can show at the counter.
+   PICTURE: a living jade voice orb (Three.js) on a deep bank-green stage that breathes, listens, thinks and speaks.
+   COLOUR and TYPE: bank green stage, passbook-paper ground, mint light, red reserved for urgent help with words beside it; Anek (Ek Type) across Latin, Devanagari, Tamil.
+   LAYOUT: single 560px column; sticky header + urgent strip; orb stage on talking screens, quiet paper on checking screens; big thumb-reach actions. */
+:root{color-scheme:light dark;
+  --stage1:#04261e;--stage2:#0b5d45;--mint:#8ff0c8;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:140px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 "Anek Latin","Anek Devanagari","Anek Tamil","Noto Sans",system-ui,sans-serif;overflow-x:clip}
+::selection{background:light-dark(#bfe3d2,#2f6b55);color:var(--ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+a{color:var(--green);text-underline-offset:3px}
+h1,h2{text-wrap:balance;line-height:1.12;margin:0}
+h1[tabindex="-1"]:focus{outline:none}
+h1{font-size:clamp(28px,7.2vw,38px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:700}
+p{margin:0}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:var(--card);padding:10px 14px;border-radius:8px}.skip:focus{top:8px}
+
+header.top{position:sticky;top:0;z-index:5}
+.bar{background:var(--stage1);color:#fff;display:flex;align-items:center;gap:8px;padding:8px max(14px,calc(50% - 266px))}
+.brand{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:700;font-size:21px;letter-spacing:.04em}
+.brand small{font-weight:500;font-size:15px;opacity:.8;letter-spacing:0}
+.bar select,.bar .clr{flex:none;appearance:none;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;font:inherit;font-size:16px;min-height:44px;padding:0 12px;cursor:pointer}
+.bar select option{color:#111}
+.urgent{background:var(--redtint);color:var(--redink);border-bottom:1px solid light-dark(#efc2b9,#5a2a23)}
+.urgent .in,.prac .in{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding:7px 16px}
+.urgent p{font-weight:600;font-size:16px;line-height:1.25;flex:1}
+.prac{background:var(--ambertint);color:var(--amber);border-bottom:1px solid light-dark(#ecd79f,#4b3a12)}
+.prac .in{font-weight:600;font-size:16px}.prac .in span{flex:1}
+
+/* orb stage */
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 38%,#0f6b50 0%,var(--stage2) 30%,var(--stage1) 78%);color:#fff;overflow:hidden;transition:height .5s cubic-bezier(.16,1,.3,1)}
+.stage.off{height:0!important}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .fallback{position:absolute;left:50%;top:46%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#d7fff0,#6fe0b3 35%,#127a5a 70%,transparent 72%);box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}
+.stage .status{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;pointer-events:none}
+.stage .status span{background:rgba(4,38,30,.55);backdrop-filter:blur(8px);border:1px solid rgba(143,240,200,.35);color:#dffbef;font-size:15px;font-weight:600;padding:6px 14px;border-radius:999px;display:inline-flex;gap:8px;align-items:center}
+.stage .status i{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.stage[data-mode=listening] .status i{background:#ff8a7a;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+main{max-width:560px;margin:0 auto;padding:22px 16px 48px}
+.stack{display:grid;gap:16px}
+.lede{color:var(--ink2);font-size:18px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:18px;box-shadow:0 1px 2px rgba(20,30,25,.05),0 8px 24px -16px rgba(20,30,25,.25)}
+.note{font-size:16px;color:var(--ink2);display:flex;gap:10px;align-items:flex-start}
+.note svg{margin-top:2px;width:20px;height:20px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:12px 18px;border-radius:14px;border:2px solid transparent;font:inherit;font-weight:600;font-size:19px;line-height:1.2;text-decoration:none;cursor:pointer;text-align:center;transition:transform .15s cubic-bezier(.2,.8,.2,1),background-color .15s,box-shadow .2s}
+.btn:active{transform:scale(.985)}
+.btn.pri{background:var(--greenfill);color:#fff;box-shadow:0 6px 18px -8px rgba(11,93,69,.7)}
+.btn.pri:hover{background:light-dark(#094c39,#23906c)}
+.btn.sec{background:var(--card);color:var(--green);border-color:var(--green)}
+.btn.sec:hover{background:var(--greentint)}
+.btn.red{background:var(--redfill);color:#fff}.btn.red:hover{background:light-dark(#951f18,#d9473c)}
+.btn.sm{min-height:44px;width:auto;font-size:16px;padding:8px 14px}
+.btn.link{background:none;color:var(--green);min-height:44px;width:auto;padding:8px 4px;text-decoration:underline;font-size:17px;justify-self:start}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 200px}
+.talk{min-height:84px;font-size:22px;border-radius:44px;position:relative;background:var(--greenfill);color:#fff;box-shadow:0 10px 30px -10px rgba(11,93,69,.8)}
+.talk .mic{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.talk.live{background:var(--redfill);box-shadow:0 10px 30px -10px rgba(179,38,30,.8)}
+.talk.live::after{content:"";position:absolute;inset:-7px;border-radius:52px;border:3px solid var(--red);animation:ring 1.6s cubic-bezier(.16,1,.3,1) infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.98)}to{opacity:0;transform:scale(1.06)}}
+
+.help{display:grid;gap:10px;margin-top:12px}
+.hrow{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;padding:14px;border-radius:14px;text-decoration:none;color:inherit;border:1px solid var(--rule);background:var(--card);min-height:64px}
+.hrow .ic{grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--greentint);color:var(--green)}
+.hrow b{font-size:19px;color:var(--green)}.hrow span{font-size:15px;color:var(--ink2);line-height:1.35}
+.hrow.call{background:var(--redfill);border-color:var(--redfill);color:#fff}
+.hrow.call .ic{background:rgba(255,255,255,.18);color:#fff}.hrow.call b{color:#fff;font-size:22px}.hrow.call span{color:rgba(255,255,255,.92)}
+a.hrow:hover{border-color:var(--green)}
+.num{font-variant-numeric:tabular-nums}
+
+.prog{display:grid;gap:8px}.prog p{font-size:15px;color:var(--ink2);font-weight:600}
+.segs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.segs i{height:6px;border-radius:3px;background:var(--rule)}.segs i.on{background:var(--green)}
+
+.transcript{min-height:64px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px dashed var(--rule);font-size:19px}
+.transcript .live{color:var(--ink2)}
+.transcript:empty::before{content:attr(data-empty);color:var(--ink2);font-size:17px}
+label.lbl{display:block;font-weight:600;font-size:17px;margin-bottom:6px}
+textarea,input,select.f{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:12px 14px}
+textarea{min-height:150px;line-height:1.5;resize:vertical}
+textarea:focus,input:focus,select.f:focus{border-color:var(--green);outline:3px solid color-mix(in srgb,var(--green) 25%,transparent);outline-offset:0}
+textarea::placeholder,input::placeholder{color:var(--ink2)}
+details.type summary{cursor:pointer;color:var(--green);font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.type summary::-webkit-details-marker{display:none}
+details.type[open] summary{margin-bottom:8px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:17px;font-weight:500}
+.alert.err{background:var(--redtint);color:var(--redink)}.alert.ok{background:var(--greentint);color:var(--green)}.alert.tip{background:var(--ambertint);color:var(--amber)}
+
+.pb{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.pb .ph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 16px;background:var(--greentint);color:var(--green);font-weight:700;font-size:16px;border-bottom:3px double var(--green)}
+.pb .ph span+span{font-weight:500}
+.pb table{width:100%;border-collapse:collapse}
+.pb th,.pb td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+.pb tr:nth-child(even)>*{background:var(--rowalt)}.pb tr:last-child>*{border-bottom:0}
+.pb th{font-weight:600;font-size:16px;color:var(--ink2);width:40%}
+.pb td{font-size:18px}.pb td.amt{font-variant-numeric:tabular-nums;font-weight:700}
+.pb .edit{display:flex;margin-top:2px}
+.amtin{display:flex;align-items:center;gap:6px}.amtin b{font-size:20px}.amtin input{font-variant-numeric:tabular-nums;font-weight:700;max-width:170px}
+.pb td select.f,.pb td input{padding:10px 12px}
+@media(max-width:420px){.pb tr{display:grid}.pb th{width:auto;padding-bottom:0;border-bottom:0}.pb td{padding-top:4px}}
+
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 16px;border-radius:14px;border:2px solid var(--rule);background:var(--card);color:var(--ink);font:inherit;font-size:20px;font-weight:600;cursor:pointer;text-align:left}
+.opt .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink2);display:grid;place-items:center;flex:none}
+.opt[aria-checked=true]{border-color:var(--green);background:var(--greentint);color:var(--green)}
+.opt[aria-checked=true] .dot{border-color:var(--green);background:var(--green);color:var(--card)}
+.opt[aria-checked=true] .dot svg{width:16px;height:16px;stroke-width:3}
+
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:16px;justify-self:start}
+.badge svg{width:20px;height:20px}
+.badge.urgent{background:var(--redtint);color:var(--redink)}.badge.important{background:var(--ambertint);color:var(--amber)}.badge.careful{background:var(--greentint);color:var(--green)}
+.first{border:2px solid var(--red);background:var(--card);border-radius:var(--r);padding:18px;display:grid;gap:12px}
+.first.important{border-color:var(--amber)}.first.careful{border-color:var(--green)}
+.first h2{font-size:24px}
+.steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:4px 12px;padding:14px 0;border-top:1px solid var(--rule)}
+.steps li::before{content:counter(s);grid-row:span 3;width:32px;height:32px;border-radius:50%;background:var(--greentint);color:var(--green);display:grid;place-items:center;font-weight:700}
+.steps b{font-size:19px}.steps p{color:var(--ink2);font-size:17px}.steps .btn{margin-top:6px;width:fit-content}
+.toggle{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;cursor:pointer}
+.toggle input{appearance:none;width:52px;height:30px;border-radius:15px;background:var(--rule);position:relative;cursor:pointer;border:0;padding:0;flex:none;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.toggle input:checked{background:var(--greenfill)}.toggle input:checked::after{transform:translateX(22px)}
+
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(420px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 50px -12px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(4,20,15,.55)}
+.foot{margin-top:28px;font-size:15px;color:var(--ink2);text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:440px){.brand small{display:none}}@media (max-width:380px){body{font-size:17px}}
+:root{--paper:#f4f1e8;--card:#fffdf8;--ink:#14231d;--ink2:#4a5a52;--rule:#dcd5c2;--rowalt:#f8f5ec;--green:#0b5d45;--greenfill:#0b5d45;--greentint:#e2efe8;--red:#b3261e;--redfill:#b3261e;--redtint:#fbe7e3;--redink:#8c1d14;--amber:#7a4f00;--ambertint:#fdf0cf;--focus:#1d4ed8}
+@supports(color:light-dark(black,white)){
+ :root{--paper:light-dark(#f4f1e8,#0c1411);--card:light-dark(#fffdf8,#131d18);--ink:light-dark(#14231d,#e7eee9);--ink2:light-dark(#4a5a52,#a9bab1);--rule:light-dark(#dcd5c2,#26362e);--rowalt:light-dark(#f8f5ec,#101914);--green:light-dark(#0b5d45,#7fd4b2);--greenfill:light-dark(#0b5d45,#1e7a5c);--greentint:light-dark(#e2efe8,#173328);--red:light-dark(#b3261e,#ffb4a8);--redfill:light-dark(#b3261e,#c8372c);--redtint:light-dark(#fbe7e3,#3a1814);--redink:light-dark(#8c1d14,#ffc9bf);--amber:light-dark(#7a4f00,#f5c66b);--ambertint:light-dark(#fdf0cf,#33270c);--focus:light-dark(#1d4ed8,#9ec1ff)}
+}
+.stage .fallback{width:min(170px,62%);height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%)}
+.stage[data-mode=idle] .status{display:none}
+.stage[data-compact] .fallback{width:80px;top:50%}
+.home .secondary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.home .secondary .btn{justify-self:stretch;font-size:16px}
+.quick-options{display:grid;gap:10px}
+.quick-options .btn{justify-content:flex-start;text-align:start}
+.quick-options .btn svg:last-child{margin-inline-start:auto}
+.call-warning{color:var(--redink);background:var(--redtint)}
+.call-warning span{display:grid;gap:4px}
+.call-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.listen-feedback:empty,#done:empty{display:none}
+.report-story{white-space:pre-wrap;overflow-wrap:anywhere;max-height:10rem;overflow:auto}
+.report-type p{font-size:17px}
+.report-type .type summary{display:list-item;align-content:center}
+.report-review .first a+a{margin-top:6px}
+.home h1{max-width:18ch}
+.home .lede{font-size:17px;margin-top:6px}
+@media(max-height:750px){
+ .stage[data-short]{max-height:156px}
+ .stage[data-short] .fallback{width:124px;top:50%}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+ <symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M5 12h.01M19 12h.01"/></symbol>
+ <symbol id="i-app" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3m-4 5h2"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></symbol>
+ <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10h18L12 4zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></symbol>
+ <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+ <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11M8 8h6"/></symbol>
+ <symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top"></header>
+<div class="stage" id="stage" data-mode="idle" aria-hidden="true"><div class="fallback" id="fallback"></div><canvas id="orb"></canvas><div class="status"><span><i></i><b id="orbStatus"></b></span></div></div>
+<main id="main" tabindex="-1"></main>
+<div class="sr" aria-live="polite" id="say"></div>
+<div class="sr" aria-live="assertive" id="shout"></div>
+<dialog id="dlg" aria-labelledby="dlgH"></dialog>
+
+<script>
+{
+/* ================= words ================= */
+const T={
+en:{name:"English",tagline:"Speak for scam help",urgentBar:"Lost money or shared an OTP?",urgentBtn:"Get help now",clear:"Clear",
+startH:"Tell me what happened. We'll work out what to do first.",startP:"Just speak, like a phone call. No complaint form to fill.",
+talkNow:"Tap and tell me",typeIt:"I'd rather type",
+helpBlockH:"Need help right now?",call1930:"Call 1930",call1930Sub:"Cyber fraud helpline, India",reportOnline:"Report online",reportOnlineSub:"cybercrime.gov.in — official government site",
+callBank:"Call your bank",callBankSub:"Use the number on the back of your card or in your bank's official app. Never use a number the caller gave you.",
+suspicious:"Report a suspicious call or message",suspiciousSub:"Chakshu on sancharsaathi.gov.in — if you did not lose money",
+startPractice:"Try a practice example",startPracticeSub:"No microphone needed. Nothing here is real.",
+privacy:"What you say stays on this phone. It is removed when you close this tab or tap Clear.",
+voiceOn:"Speak questions aloud",
+helpH:"Get help now",helpP:"If money left your account, act fast. Reporting quickly gives the best chance of stopping it.",back:"Back",backTo:"Back to where you were",
+stepOf:"Step {n} of 5",steps:["Tell us","Check","Questions","What to do","Summary"],
+tellH:"What happened?",tellP:"Say who contacted you, what they asked for, and whether you paid.",
+speak:"Speak",stopListening:"Stop listening",typeHere:"Type instead",transcriptEmpty:"Your words will appear here as you speak.",
+micNote:"When you tap Speak, your browser may send your voice to its speech service to turn it into text. Don't say passwords, PINs, OTPs or account numbers.",
+micFail:"We couldn't use the microphone. That's okay — type what happened below.",micNone:"Speaking isn't available in this browser. Please type what happened below.",
+stopped:"Stopped listening.",next:"Next",needText:"Please say or type a few words about what happened first.",
+practiceBanner:"Practice — an example, not a real case",exitPractice:"Exit practice",playExample:"Play the example",playingExample:"Playing the example…",exampleDone:"Example finished. Read it, then tap Next.",
+practiceTell:"No microphone needed in practice. Tap Play the example — it plays like someone speaking.",
+checkH:"Is this right?",checkP:"This is what I heard. Fix anything that's wrong before we use it.",yourWords:"Your words",
+detailsH:"Details I picked out",detailsSub:"Change any line that's wrong",amount:"Amount",paidBy:"Paid by",contact:"How they reached you",kind:"Type of scam",notMentioned:"Not mentioned",
+practiceFix:"Practice task: the person actually paid ₹500, not ₹750. Fix the amount.",fixedGood:"Fixed. ₹500 is saved and your words are updated.",looksRight:"Yes, this is right",
+paid:["Not paid","UPI (GPay, PhonePe, Paytm)","Card","Bank transfer","Cash or other"],
+via:["Phone call","WhatsApp","SMS","Link or website","Email","In person or other"],
+kinds:["Fake bank or KYC update","Fake police or “digital arrest”","Job or task offer","Prize or lottery","Fake customer care","Investment or trading","Asked to control your phone","Other or not sure"],
+qOf:"Question {n} of 3",
+qs:[["Did money leave your account, or did you send money?","Open your bank app or SMS and look for any payment today that you don't recognise. Or ask your bank."],
+["Did you share an OTP, PIN, password or card details with anyone?","Think about any code that came by SMS. Did you read it out to them, or type it into a link they sent?"],
+["Did you install an app they asked for, or let them see or control your screen?","Look on your phone for apps like AnyDesk, TeamViewer or QuickSupport, or any app you installed today. Also look for a screen-sharing icon at the top of the screen."]],
+yes:"Yes",no:"No",ns:"Not sure",howCheck:"How to check",chooseOne:"Please choose an answer.",practiceQ:"Practice tip: answer as the person in the example would.",
+answerVoice:"Answer by voice",sayAnswer:"Say “yes”, “no” or “not sure”",heardAns:"Heard: {a}",notUnderstood:"Sorry, I didn't catch that. Tap an answer below.",hearAgain:"Hear the question again",
+words:{yes:["yes","yeah","yep","haan","ha","correct"],no:["no","nope","nahi","not at all"],ns:["not sure","don't know","dont know","maybe","unsure","no idea"]},
+planH:"Do this first",lv:{urgent:"Urgent — act now",important:"Important — do this today",careful:"Be careful — no money lost"},then:"Then do these",
+readAloud:"Read aloud",stopReading:"Stop reading",seeSummary:"See your summary",
+summaryH:"Your summary",summaryP:"Show this to your bank, the 1930 helpline or the police. You can fix anything before you share it.",
+notReport:"This summary is not a police report. To report, call 1930 or go to cybercrime.gov.in.",
+L:{type:"Type of incident",prio:"Priority",when:"Prepared on",what:"What happened",amt:"Amount",paid:"Paid by",via:"Contacted by",q0:"Money sent or taken?",q1:"Shared OTP, PIN or password?",q2:"Gave access to phone or account?",acts:"Suggested actions",page:"ARAN summary"},
+edit:"Change",copy:"Copy summary",copied:"Copied. You can paste it into a message.",copyFail:"Couldn't copy. Press and hold the text to select it.",
+download:"Download summary",downloaded:"Saved as a file.",downloadFail:"Couldn't download here. Use Copy summary instead.",
+startOver:"Start a new case",clearH:"Clear everything?",clearP:"This removes what you said and your answers from this phone.",clearYes:"Yes, clear",cancel:"Cancel",cleared:"Cleared. You can start again.",
+cats:{money:"Money lost",access:"Possible account or device access",details:"Personal details shared",contact:"Suspicious contact"},
+A:{a1930:["Call 1930 now","Tell them the amount, the time and the transaction ID. Reporting fast gives the best chance of stopping the money."],
+aBank:["Call your bank or payment app","Use the number on your card or in the official app. Ask them to block your card or UPI and to dispute the payment."],
+aReport:["Report online too","File a complaint at cybercrime.gov.in. Keep the complaint number."],
+aProof:["Keep proof","Take screenshots of the messages, the caller's number and the payment details. Don't delete the chat."],
+aCut:["Cut off their access now","Turn off mobile data and Wi-Fi. Uninstall any app they asked you to install, like AnyDesk or TeamViewer."],
+aPass:["Change your PIN and passwords","Use another phone if you can. Change your UPI PIN, net banking password and email password."],
+aBlockCard:["Block your card or UPI","Call your bank's official number. Ask them to block the card or UPI and send a new one."],
+aWatch:["Watch for bank messages","If any money moves that you didn't send, call 1930 at once."],
+aNoReply:["Stop replying","Don't open their links, don't call back, and don't share any codes."],
+aBlockNum:["Block the number","Block them on your phone and on WhatsApp."],
+aChakshu:["Report the call or message","Report it on Chakshu at sancharsaathi.gov.in. It helps stop others getting the same call."]},
+callNow:"Call 1930",
+orb:{idle:"Ready when you are",listening:"Listening",thinking:"Picking out the details…",speaking:"Speaking"},
+example:"I got a call from someone who said they were from my bank. They said my KYC would expire today. They sent a link on WhatsApp and I paid ₹750 through UPI. Then they asked for the OTP and I told them.",
+foot:"ARAN gives general guidance, not legal or financial advice."},
+
+hi:{name:"हिन्दी",tagline:"बोलकर धोखाधड़ी में मदद",urgentBar:"पैसे गए या OTP बता दिया?",urgentBtn:"अभी मदद लें",clear:"मिटाएँ",
+startH:"बताइए क्या हुआ। पहले क्या करना है, यह साथ मिलकर देखते हैं।",startP:"बस बोलिए, जैसे फ़ोन पर बात करते हैं। कोई शिकायत फ़ॉर्म नहीं भरना।",
+talkNow:"दबाएँ और बताइए",typeIt:"लिखकर बताना है",
+helpBlockH:"अभी मदद चाहिए?",call1930:"1930 पर कॉल करें",call1930Sub:"साइबर धोखाधड़ी हेल्पलाइन, भारत",reportOnline:"ऑनलाइन शिकायत करें",reportOnlineSub:"cybercrime.gov.in — सरकारी वेबसाइट",
+callBank:"अपने बैंक को कॉल करें",callBankSub:"कार्ड के पीछे लिखा नंबर या बैंक के आधिकारिक ऐप वाला नंबर ही इस्तेमाल करें। कॉल करने वाले का दिया नंबर कभी नहीं।",
+suspicious:"संदिग्ध कॉल या मैसेज की शिकायत करें",suspiciousSub:"sancharsaathi.gov.in पर चक्षु — अगर पैसे नहीं गए",
+startPractice:"अभ्यास उदाहरण आज़माएँ",startPracticeSub:"माइक की ज़रूरत नहीं। यहाँ कुछ भी असली नहीं है।",
+privacy:"आप जो बोलते हैं वह इसी फ़ोन पर रहता है। टैब बंद करने या “मिटाएँ” दबाने पर हट जाता है।",
+voiceOn:"सवाल बोलकर सुनाएँ",
+helpH:"अभी मदद लें",helpP:"अगर खाते से पैसे गए हैं तो जल्दी करें। जल्दी शिकायत करने से पैसे रुकने की सबसे अच्छी संभावना होती है।",back:"पीछे",backTo:"जहाँ थे वहाँ लौटें",
+stepOf:"चरण {n} / 5",steps:["बताएँ","जाँचें","सवाल","क्या करें","सारांश"],
+tellH:"क्या हुआ?",tellP:"बताइए किसने संपर्क किया, क्या माँगा, और क्या आपने पैसे दिए।",
+speak:"बोलें",stopListening:"सुनना बंद करें",typeHere:"लिखकर बताएँ",transcriptEmpty:"आप जो बोलेंगे, वह यहाँ दिखेगा।",
+micNote:"“बोलें” दबाने पर आपका ब्राउज़र आपकी आवाज़ को लिखने के लिए अपनी स्पीच सेवा को भेज सकता है। पासवर्ड, PIN, OTP या खाता नंबर न बोलें।",
+micFail:"माइक्रोफ़ोन नहीं चल पाया। कोई बात नहीं — नीचे लिख दीजिए क्या हुआ।",micNone:"इस ब्राउज़र में बोलकर बताने की सुविधा नहीं है। कृपया नीचे लिखें।",
+stopped:"सुनना बंद हुआ।",next:"आगे",needText:"पहले कुछ शब्दों में बताइए कि क्या हुआ।",
+practiceBanner:"अभ्यास — यह उदाहरण है, असली मामला नहीं",exitPractice:"अभ्यास छोड़ें",playExample:"उदाहरण चलाएँ",playingExample:"उदाहरण चल रहा है…",exampleDone:"उदाहरण पूरा हुआ। पढ़िए, फिर “आगे” दबाइए।",
+practiceTell:"अभ्यास में माइक की ज़रूरत नहीं। “उदाहरण चलाएँ” दबाएँ — यह किसी के बोलने जैसा चलेगा।",
+checkH:"क्या यह सही है?",checkP:"मैंने यह सुना। आगे बढ़ने से पहले जो गलत है उसे ठीक करें।",yourWords:"आपके शब्द",
+detailsH:"मैंने ये बातें निकालीं",detailsSub:"जो गलत है उसे बदलें",amount:"रकम",paidBy:"कैसे भुगतान किया",contact:"उन्होंने कैसे संपर्क किया",kind:"धोखे का प्रकार",notMentioned:"नहीं बताया",
+practiceFix:"अभ्यास काम: व्यक्ति ने असल में ₹500 दिए थे, ₹750 नहीं। रकम ठीक करें।",fixedGood:"ठीक हो गया। ₹500 सहेज लिया और आपके शब्द भी बदल दिए।",looksRight:"हाँ, यह सही है",
+paid:["पैसे नहीं दिए","UPI (GPay, PhonePe, Paytm)","कार्ड","बैंक ट्रांसफ़र","नकद या अन्य"],
+via:["फ़ोन कॉल","WhatsApp","SMS","लिंक या वेबसाइट","ईमेल","आमने-सामने या अन्य"],
+kinds:["नकली बैंक / KYC अपडेट","नकली पुलिस या “डिजिटल अरेस्ट”","नौकरी या टास्क का ऑफ़र","इनाम या लॉटरी","नकली कस्टमर केयर","निवेश या ट्रेडिंग","फ़ोन कंट्रोल करने को कहा","अन्य या पक्का नहीं"],
+qOf:"सवाल {n} / 3",
+qs:[["क्या आपके खाते से पैसे गए, या आपने पैसे भेजे?","अपना बैंक ऐप या SMS खोलकर आज का कोई ऐसा भुगतान देखें जो आपको याद नहीं। या अपने बैंक से पूछें।"],
+["क्या आपने किसी को OTP, PIN, पासवर्ड या कार्ड की जानकारी बताई?","सोचिए, SMS में आया कोई कोड क्या आपने उन्हें पढ़कर सुनाया, या उनके भेजे लिंक में डाला?"],
+["क्या आपने उनके कहने पर कोई ऐप डाला, या उन्हें अपनी स्क्रीन दिखाई या चलाने दी?","अपने फ़ोन में AnyDesk, TeamViewer, QuickSupport जैसे ऐप, या आज डाला गया कोई ऐप देखें। स्क्रीन के ऊपर स्क्रीन-शेयर का निशान भी देखें।"]],
+yes:"हाँ",no:"नहीं",ns:"पक्का नहीं",howCheck:"कैसे जाँचें",chooseOne:"कृपया एक जवाब चुनें।",practiceQ:"अभ्यास सुझाव: उदाहरण वाले व्यक्ति की तरह जवाब दें।",
+answerVoice:"बोलकर जवाब दें",sayAnswer:"“हाँ”, “नहीं” या “पक्का नहीं” बोलिए",heardAns:"सुना: {a}",notUnderstood:"माफ़ कीजिए, समझ नहीं आया। नीचे कोई जवाब दबाएँ।",hearAgain:"सवाल फिर से सुनें",
+words:{yes:["हाँ","हां","हा","जी हाँ","जी","haan","yes"],no:["नहीं","नही","ना","no","nahi"],ns:["पक्का नहीं","पता नहीं","मालूम नहीं","शायद","not sure"]},
+planH:"सबसे पहले यह करें",lv:{urgent:"ज़रूरी — अभी करें",important:"महत्वपूर्ण — आज ही करें",careful:"सावधान रहें — पैसे नहीं गए"},then:"फिर ये करें",
+readAloud:"पढ़कर सुनाएँ",stopReading:"पढ़ना बंद करें",seeSummary:"अपना सारांश देखें",
+summaryH:"आपका सारांश",summaryP:"इसे अपने बैंक, 1930 हेल्पलाइन या पुलिस को दिखाएँ। शेयर करने से पहले कुछ भी ठीक कर सकते हैं।",
+notReport:"यह सारांश पुलिस शिकायत नहीं है। शिकायत के लिए 1930 पर कॉल करें या cybercrime.gov.in पर जाएँ।",
+L:{type:"मामले का प्रकार",prio:"प्राथमिकता",when:"तैयार किया",what:"क्या हुआ",amt:"रकम",paid:"भुगतान का तरीका",via:"संपर्क का तरीका",q0:"पैसे गए या भेजे?",q1:"OTP, PIN या पासवर्ड बताया?",q2:"फ़ोन या खाते का एक्सेस दिया?",acts:"सुझाए गए कदम",page:"ARAN सारांश"},
+edit:"बदलें",copy:"सारांश कॉपी करें",copied:"कॉपी हो गया। अब किसी मैसेज में पेस्ट कर सकते हैं।",copyFail:"कॉपी नहीं हो पाया। टेक्स्ट को दबाकर रखें और चुनें।",
+download:"सारांश डाउनलोड करें",downloaded:"फ़ाइल सहेज ली गई।",downloadFail:"यहाँ डाउनलोड नहीं हो पाया। “सारांश कॉपी करें” इस्तेमाल करें।",
+startOver:"नया मामला शुरू करें",clearH:"सब कुछ मिटाएँ?",clearP:"इससे आपकी कही बातें और आपके जवाब इस फ़ोन से हट जाएँगे।",clearYes:"हाँ, मिटाएँ",cancel:"रद्द करें",cleared:"मिट गया। आप फिर से शुरू कर सकते हैं।",
+cats:{money:"पैसे गए",access:"खाते या फ़ोन तक पहुँच हो सकती है",details:"निजी जानकारी बताई गई",contact:"संदिग्ध संपर्क"},
+A:{a1930:["अभी 1930 पर कॉल करें","उन्हें रकम, समय और ट्रांज़ैक्शन ID बताएँ। जल्दी शिकायत से पैसे रुकने की सबसे अच्छी संभावना होती है।"],
+aBank:["अपने बैंक या पेमेंट ऐप को कॉल करें","कार्ड या आधिकारिक ऐप पर दिया नंबर ही लें। कार्ड या UPI बंद करने और भुगतान पर आपत्ति दर्ज करने को कहें।"],
+aReport:["ऑनलाइन भी शिकायत करें","cybercrime.gov.in पर शिकायत दर्ज करें। शिकायत नंबर संभालकर रखें।"],
+aProof:["सबूत रखें","मैसेज, कॉल करने वाले का नंबर और भुगतान की जानकारी का स्क्रीनशॉट लें। चैट डिलीट न करें।"],
+aCut:["अभी उनकी पहुँच काटें","मोबाइल डेटा और Wi-Fi बंद करें। उनके कहने पर डाला गया ऐप, जैसे AnyDesk या TeamViewer, हटा दें।"],
+aPass:["PIN और पासवर्ड बदलें","हो सके तो दूसरे फ़ोन से करें। UPI PIN, नेट बैंकिंग और ईमेल का पासवर्ड बदलें।"],
+aBlockCard:["कार्ड या UPI बंद कराएँ","बैंक के आधिकारिक नंबर पर कॉल करके कार्ड या UPI बंद कराएँ और नया मँगाएँ।"],
+aWatch:["बैंक के मैसेज पर नज़र रखें","अगर बिना आपके भेजे पैसे कटें, तुरंत 1930 पर कॉल करें।"],
+aNoReply:["जवाब देना बंद करें","उनके लिंक न खोलें, वापस कॉल न करें और कोई कोड न बताएँ।"],
+aBlockNum:["नंबर ब्लॉक करें","फ़ोन और WhatsApp दोनों पर उन्हें ब्लॉक करें।"],
+aChakshu:["कॉल या मैसेज की शिकायत करें","sancharsaathi.gov.in पर चक्षु में शिकायत करें। इससे दूसरों को ऐसी कॉल से बचाने में मदद मिलती है।"]},
+callNow:"1930 पर कॉल करें",
+orb:{idle:"जब आप तैयार हों",listening:"सुन रहे हैं",thinking:"ज़रूरी बातें निकाल रहे हैं…",speaking:"बोल रहे हैं"},
+example:"मुझे एक कॉल आई, उन्होंने कहा कि वे मेरे बैंक से हैं। बोले मेरा KYC आज खत्म हो जाएगा। उन्होंने WhatsApp पर एक लिंक भेजा और मैंने UPI से ₹750 दे दिए। फिर उन्होंने OTP माँगा और मैंने बता दिया।",
+foot:"ARAN सामान्य मार्गदर्शन देता है, कानूनी या वित्तीय सलाह नहीं।"},
+
+ta:{name:"தமிழ்",tagline:"பேசி மோசடி உதவி பெறுங்கள்",urgentBar:"பணம் போனதா அல்லது OTP சொன்னீர்களா?",urgentBtn:"உடனே உதவி",clear:"அழி",
+startH:"என்ன நடந்தது என்று சொல்லுங்கள். முதலில் என்ன செய்வது என்று சேர்ந்து பார்ப்போம்.",startP:"போனில் பேசுவது போலவே பேசுங்கள். புகார் படிவம் நிரப்ப வேண்டாம்.",
+talkNow:"தட்டிப் பேசுங்கள்",typeIt:"தட்டச்சு செய்ய விரும்புகிறேன்",
+helpBlockH:"இப்போதே உதவி வேண்டுமா?",call1930:"1930 ஐ அழைக்கவும்",call1930Sub:"சைபர் மோசடி உதவி எண், இந்தியா",reportOnline:"ஆன்லைனில் புகார் செய்யவும்",reportOnlineSub:"cybercrime.gov.in — அரசு இணையதளம்",
+callBank:"உங்கள் வங்கியை அழைக்கவும்",callBankSub:"கார்டின் பின்புறம் அல்லது வங்கியின் அதிகாரப்பூர்வ ஆப்பில் உள்ள எண்ணை மட்டும் பயன்படுத்தவும். அழைத்தவர் கொடுத்த எண்ணை ஒருபோதும் பயன்படுத்த வேண்டாம்.",
+suspicious:"சந்தேகமான அழைப்பு அல்லது செய்தியைப் புகாரளிக்கவும்",suspiciousSub:"sancharsaathi.gov.in இல் சக்ஷு — பணம் போகவில்லை என்றால்",
+startPractice:"பயிற்சி உதாரணத்தை முயற்சிக்கவும்",startPracticeSub:"மைக் தேவையில்லை. இங்கு எதுவும் உண்மையானது அல்ல.",
+privacy:"நீங்கள் சொல்வது இந்த போனிலேயே இருக்கும். டேபை மூடும்போது அல்லது “அழி” அழுத்தும்போது நீக்கப்படும்.",
+voiceOn:"கேள்விகளைச் சத்தமாகச் சொல்",
+helpH:"உடனே உதவி பெறுங்கள்",helpP:"கணக்கிலிருந்து பணம் போயிருந்தால் வேகமாகச் செயல்படுங்கள். விரைவாகப் புகார் செய்தால் பணத்தை நிறுத்த அதிக வாய்ப்பு உண்டு.",back:"பின்செல்",backTo:"முன்பு இருந்த இடத்திற்குச் செல்",
+stepOf:"படி {n} / 5",steps:["சொல்லுங்கள்","சரிபார்க்கவும்","கேள்விகள்","என்ன செய்வது","சுருக்கம்"],
+tellH:"என்ன நடந்தது?",tellP:"யார் தொடர்பு கொண்டார்கள், என்ன கேட்டார்கள், நீங்கள் பணம் கொடுத்தீர்களா என்று சொல்லுங்கள்.",
+speak:"பேசுங்கள்",stopListening:"கேட்பதை நிறுத்து",typeHere:"தட்டச்சு செய்யவும்",transcriptEmpty:"நீங்கள் பேசும்போது உங்கள் வார்த்தைகள் இங்கே தோன்றும்.",
+micNote:"“பேசுங்கள்” அழுத்தும்போது, உங்கள் குரலை எழுத்தாக மாற்ற உலாவி அதன் பேச்சு சேவைக்கு அனுப்பலாம். கடவுச்சொல், PIN, OTP அல்லது கணக்கு எண்ணைச் சொல்ல வேண்டாம்.",
+micFail:"மைக்ரோஃபோனைப் பயன்படுத்த முடியவில்லை. பரவாயில்லை — என்ன நடந்தது என்று கீழே தட்டச்சு செய்யுங்கள்.",micNone:"இந்த உலாவியில் பேசும் வசதி இல்லை. கீழே தட்டச்சு செய்யுங்கள்.",
+stopped:"கேட்பது நிறுத்தப்பட்டது.",next:"அடுத்து",needText:"முதலில் என்ன நடந்தது என்று சில வார்த்தைகளில் சொல்லுங்கள்.",
+practiceBanner:"பயிற்சி — இது ஒரு உதாரணம், உண்மையான வழக்கு அல்ல",exitPractice:"பயிற்சியை விடு",playExample:"உதாரணத்தை இயக்கு",playingExample:"உதாரணம் இயங்குகிறது…",exampleDone:"உதாரணம் முடிந்தது. படித்துவிட்டு “அடுத்து” அழுத்தவும்.",
+practiceTell:"பயிற்சியில் மைக் தேவையில்லை. “உதாரணத்தை இயக்கு” அழுத்தவும் — யாரோ பேசுவது போல் இயங்கும்.",
+checkH:"இது சரியா?",checkP:"நான் கேட்டது இதுதான். தொடர்வதற்கு முன் தவறு இருந்தால் திருத்துங்கள்.",yourWords:"உங்கள் வார்த்தைகள்",
+detailsH:"நான் கண்டறிந்த விவரங்கள்",detailsSub:"தவறானதை மாற்றவும்",amount:"தொகை",paidBy:"எப்படிச் செலுத்தினீர்கள்",contact:"அவர்கள் எப்படித் தொடர்பு கொண்டார்கள்",kind:"மோசடி வகை",notMentioned:"சொல்லப்படவில்லை",
+practiceFix:"பயிற்சிப் பணி: அந்த நபர் உண்மையில் ₹500 கொடுத்தார், ₹750 அல்ல. தொகையைத் திருத்துங்கள்.",fixedGood:"திருத்தப்பட்டது. ₹500 சேமிக்கப்பட்டது, உங்கள் வார்த்தைகளும் மாற்றப்பட்டன.",looksRight:"ஆம், இது சரி",
+paid:["பணம் கொடுக்கவில்லை","UPI (GPay, PhonePe, Paytm)","கார்டு","வங்கி பரிமாற்றம்","ரொக்கம் அல்லது மற்றவை"],
+via:["போன் அழைப்பு","WhatsApp","SMS","லிங்க் அல்லது இணையதளம்","மின்னஞ்சல்","நேரில் அல்லது மற்றவை"],
+kinds:["போலி வங்கி / KYC புதுப்பிப்பு","போலி போலீஸ் அல்லது “டிஜிட்டல் கைது”","வேலை அல்லது டாஸ்க் வாய்ப்பு","பரிசு அல்லது லாட்டரி","போலி வாடிக்கையாளர் சேவை","முதலீடு அல்லது டிரேடிங்","போனைக் கட்டுப்படுத்தக் கேட்டார்கள்","மற்றவை அல்லது உறுதியில்லை"],
+qOf:"கேள்வி {n} / 3",
+qs:[["உங்கள் கணக்கிலிருந்து பணம் போனதா, அல்லது நீங்கள் பணம் அனுப்பினீர்களா?","உங்கள் வங்கி ஆப் அல்லது SMS-ஐத் திறந்து, இன்று உங்களுக்குத் தெரியாத பணப்பரிமாற்றம் உள்ளதா என்று பாருங்கள். அல்லது வங்கியிடம் கேளுங்கள்."],
+["யாரிடமாவது OTP, PIN, கடவுச்சொல் அல்லது கார்டு விவரங்களைச் சொன்னீர்களா?","SMS-இல் வந்த ஏதேனும் குறியீட்டை அவர்களிடம் படித்துச் சொன்னீர்களா, அல்லது அவர்கள் அனுப்பிய லிங்கில் உள்ளிட்டீர்களா என்று நினைத்துப் பாருங்கள்."],
+["அவர்கள் சொன்ன ஆப்பை நிறுவினீர்களா, அல்லது உங்கள் திரையைப் பார்க்க அல்லது கட்டுப்படுத்த விட்டீர்களா?","AnyDesk, TeamViewer, QuickSupport போன்ற ஆப் அல்லது இன்று நிறுவிய ஏதேனும் ஆப் உங்கள் போனில் உள்ளதா என்று பாருங்கள். திரையின் மேலே திரை-பகிர்வு குறி உள்ளதா என்றும் பாருங்கள்."]],
+yes:"ஆம்",no:"இல்லை",ns:"உறுதியில்லை",howCheck:"எப்படிச் சரிபார்ப்பது",chooseOne:"ஒரு பதிலைத் தேர்ந்தெடுக்கவும்.",practiceQ:"பயிற்சிக் குறிப்பு: உதாரணத்தில் உள்ள நபர் சொல்வது போல் பதில் சொல்லுங்கள்.",
+answerVoice:"குரலில் பதில் சொல்லுங்கள்",sayAnswer:"“ஆம்”, “இல்லை” அல்லது “உறுதியில்லை” என்று சொல்லுங்கள்",heardAns:"கேட்டது: {a}",notUnderstood:"மன்னிக்கவும், புரியவில்லை. கீழே ஒரு பதிலைத் தட்டவும்.",hearAgain:"கேள்வியை மீண்டும் கேள்",
+words:{yes:["ஆம்","ஆமா","ஆமாம்","சரி","aama","yes"],no:["இல்லை","இல்ல","illa","illai","no"],ns:["உறுதியில்லை","தெரியவில்லை","தெரியல","தெரியாது","not sure"]},
+planH:"முதலில் இதைச் செய்யுங்கள்",lv:{urgent:"அவசரம் — இப்போதே செய்யுங்கள்",important:"முக்கியம் — இன்றே செய்யுங்கள்",careful:"கவனமாக இருங்கள் — பணம் போகவில்லை"},then:"பிறகு இவற்றைச் செய்யுங்கள்",
+readAloud:"சத்தமாகப் படி",stopReading:"படிப்பதை நிறுத்து",seeSummary:"உங்கள் சுருக்கத்தைப் பாருங்கள்",
+summaryH:"உங்கள் சுருக்கம்",summaryP:"இதை உங்கள் வங்கி, 1930 உதவி எண் அல்லது காவல்துறையிடம் காட்டுங்கள். பகிர்வதற்கு முன் எதையும் திருத்தலாம்.",
+notReport:"இந்தச் சுருக்கம் காவல்துறைப் புகார் அல்ல. புகார் செய்ய 1930 ஐ அழைக்கவும் அல்லது cybercrime.gov.in க்குச் செல்லவும்.",
+L:{type:"சம்பவ வகை",prio:"முன்னுரிமை",when:"தயாரித்தது",what:"என்ன நடந்தது",amt:"தொகை",paid:"செலுத்திய முறை",via:"தொடர்பு முறை",q0:"பணம் போனதா அல்லது அனுப்பினீர்களா?",q1:"OTP, PIN அல்லது கடவுச்சொல் சொன்னீர்களா?",q2:"போன் அல்லது கணக்கு அணுகல் கொடுத்தீர்களா?",acts:"பரிந்துரைக்கப்பட்ட செயல்கள்",page:"ARAN சுருக்கம்"},
+edit:"மாற்று",copy:"சுருக்கத்தை நகலெடு",copied:"நகலெடுக்கப்பட்டது. இப்போது ஒரு செய்தியில் ஒட்டலாம்.",copyFail:"நகலெடுக்க முடியவில்லை. உரையை அழுத்திப் பிடித்துத் தேர்ந்தெடுக்கவும்.",
+download:"சுருக்கத்தைப் பதிவிறக்கு",downloaded:"கோப்பாகச் சேமிக்கப்பட்டது.",downloadFail:"இங்கே பதிவிறக்க முடியவில்லை. அதற்குப் பதிலாக நகலெடுக்கவும்.",
+startOver:"புதிய வழக்கைத் தொடங்கு",clearH:"எல்லாவற்றையும் அழிக்கவா?",clearP:"நீங்கள் சொன்னதும் உங்கள் பதில்களும் இந்த போனிலிருந்து நீக்கப்படும்.",clearYes:"ஆம், அழி",cancel:"ரத்து செய்",cleared:"அழிக்கப்பட்டது. மீண்டும் தொடங்கலாம்.",
+cats:{money:"பணம் இழப்பு",access:"கணக்கு அல்லது போன் அணுகல் இருக்கலாம்",details:"தனிப்பட்ட விவரங்கள் பகிரப்பட்டன",contact:"சந்தேகமான தொடர்பு"},
+A:{a1930:["இப்போதே 1930 ஐ அழையுங்கள்","தொகை, நேரம் மற்றும் பரிவர்த்தனை ID-ஐச் சொல்லுங்கள். விரைவாகப் புகார் செய்தால் பணத்தை நிறுத்த அதிக வாய்ப்பு உண்டு."],
+aBank:["உங்கள் வங்கி அல்லது பேமெண்ட் ஆப்பை அழையுங்கள்","கார்டில் அல்லது அதிகாரப்பூர்வ ஆப்பில் உள்ள எண்ணை மட்டும் பயன்படுத்தவும். கார்டு அல்லது UPI-ஐ முடக்கவும், பணப்பரிமாற்றத்தை எதிர்த்துப் புகார் செய்யவும் கேளுங்கள்."],
+aReport:["ஆன்லைனிலும் புகார் செய்யுங்கள்","cybercrime.gov.in இல் புகார் பதிவு செய்யுங்கள். புகார் எண்ணை வைத்துக்கொள்ளுங்கள்."],
+aProof:["ஆதாரத்தை வைத்திருங்கள்","செய்திகள், அழைத்தவரின் எண் மற்றும் பணப்பரிமாற்ற விவரங்களை ஸ்கிரீன்ஷாட் எடுங்கள். சாட்டை நீக்க வேண்டாம்."],
+aCut:["அவர்களின் அணுகலை இப்போதே துண்டியுங்கள்","மொபைல் டேட்டா மற்றும் Wi-Fi-ஐ அணையுங்கள். அவர்கள் நிறுவச் சொன்ன AnyDesk அல்லது TeamViewer போன்ற ஆப்பை நீக்குங்கள்."],
+aPass:["PIN மற்றும் கடவுச்சொற்களை மாற்றுங்கள்","முடிந்தால் வேறு போனைப் பயன்படுத்துங்கள். UPI PIN, நெட் பேங்கிங் மற்றும் மின்னஞ்சல் கடவுச்சொல்லை மாற்றுங்கள்."],
+aBlockCard:["கார்டு அல்லது UPI-ஐ முடக்குங்கள்","வங்கியின் அதிகாரப்பூர்வ எண்ணை அழைத்து கார்டு அல்லது UPI-ஐ முடக்கி, புதியதைக் கேளுங்கள்."],
+aWatch:["வங்கிச் செய்திகளைக் கவனியுங்கள்","நீங்கள் அனுப்பாத பணம் போனால், உடனே 1930 ஐ அழையுங்கள்."],
+aNoReply:["பதில் சொல்வதை நிறுத்துங்கள்","அவர்களின் லிங்கைத் திறக்க வேண்டாம், திரும்ப அழைக்க வேண்டாம், எந்தக் குறியீட்டையும் சொல்ல வேண்டாம்."],
+aBlockNum:["எண்ணைத் தடுங்கள்","போனிலும் WhatsApp-இலும் அவர்களைத் தடுங்கள்."],
+aChakshu:["அழைப்பு அல்லது செய்தியைப் புகாரளியுங்கள்","sancharsaathi.gov.in இல் சக்ஷு மூலம் புகாரளியுங்கள். மற்றவர்களுக்கு இதே அழைப்பு வராமல் தடுக்க இது உதவும்."]},
+callNow:"1930 அழை",
+orb:{idle:"நீங்கள் தயாரானதும்",listening:"கேட்கிறேன்",thinking:"விவரங்களைக் கண்டறிகிறேன்…",speaking:"பேசுகிறேன்"},
+example:"எனக்கு ஒரு அழைப்பு வந்தது, அவர்கள் என் வங்கியிலிருந்து பேசுவதாகச் சொன்னார்கள். என் KYC இன்று காலாவதியாகும் என்றார்கள். WhatsApp-இல் ஒரு லிங்க் அனுப்பினார்கள், நான் UPI மூலம் ₹750 கொடுத்தேன். பிறகு OTP கேட்டார்கள், நான் சொன்னேன்.",
+foot:"ARAN பொதுவான வழிகாட்டுதலை மட்டுமே தருகிறது, சட்ட அல்லது நிதி ஆலோசனை அல்ல."}};
+const QUICK = {
+ en: {
+  home: "Scam help", check: "Check what they asked", incident: "Tell us what happened",
+  demo: "Try a scam call", incoming: "Practice call", warning: "Possible scam call",
+  private: "Keep your PIN and OTP private.", decline: "Decline", answer: "Answer",
+  asked: "What did they ask for?", listen: "Listen", stop: "Stop",
+  audioUnavailable: "Offline voice unavailable. Read the advice above.",
+  money: ["Send money", "Pause the payment.", "End the call. Call the bank using the number on your card or passbook."],
+  code: ["Share a code", "Keep the code private.", "End the call. Keep your OTP or PIN to yourself."],
+  app: ["Install an app", "Leave the link unopened.", "End the call. Verify the request with the company using a number you trust."]
+ },
+ hi: {
+  home: "धोखाधड़ी में मदद", check: "देखें, कॉल करने वाले ने क्या माँगा", incident: "बताएँ क्या हुआ",
+  demo: "नकली कॉल आज़माएँ", incoming: "अभ्यास कॉल", warning: "धोखाधड़ी हो सकती है",
+  private: "अपना पिन और OTP किसी को न बताएँ।", decline: "कॉल काटें", answer: "कॉल उठाएँ",
+  asked: "कॉल करने वाले ने क्या माँगा?", listen: "सुनें", stop: "बंद करें",
+  audioUnavailable: "ऑफ़लाइन आवाज़ उपलब्ध नहीं है। ऊपर दी गई सलाह पढ़ें।",
+  money: ["पैसे भेजें", "पैसे भेजने से पहले रुकें।", "कॉल काटें। कार्ड या पासबुक पर दिए नंबर से बैंक को फ़ोन करें।"],
+  code: ["कोड बताएँ", "कोड अपने पास रखें।", "कॉल काटें। अपना OTP या पिन किसी को न बताएँ।"],
+  app: ["ऐप इंस्टॉल करें", "लिंक न खोलें।", "कॉल काटें। कंपनी के भरोसेमंद नंबर पर फ़ोन करके पूछें।"]
+ },
+ ta: {
+  home: "மோசடி உதவி", check: "அவர்கள் என்ன கேட்டார்கள்?", incident: "என்ன நடந்தது என்று சொல்லுங்கள்",
+  demo: "மாதிரி மோசடி அழைப்பு", incoming: "பயிற்சி அழைப்பு", warning: "மோசடி அழைப்பாக இருக்கலாம்",
+  private: "உங்கள் PIN, OTP எண்களை யாரிடமும் சொல்லாதீர்கள்.", decline: "துண்டிக்கவும்", answer: "எடுக்கவும்",
+  asked: "அழைத்தவர் என்ன கேட்டார்?", listen: "கேளுங்கள்", stop: "நிறுத்து",
+  audioUnavailable: "இணையமில்லா குரல் வசதி கிடைக்கவில்லை. மேலே உள்ள ஆலோசனையைப் படியுங்கள்.",
+  money: ["பணம் அனுப்ப", "பணம் அனுப்புவதை நிறுத்துங்கள்.", "அழைப்பைத் துண்டியுங்கள். அட்டை அல்லது வங்கிப் புத்தகத்தில் உள்ள எண்ணில் வங்கியை அழையுங்கள்."],
+  code: ["குறியீட்டைச் சொல்ல", "குறியீட்டை யாரிடமும் சொல்லாதீர்கள்.", "அழைப்பைத் துண்டியுங்கள். உங்கள் OTP அல்லது PIN எண்ணைப் பகிராதீர்கள்."],
+  app: ["செயலியை நிறுவ", "இணைப்பைத் திறக்காதீர்கள்.", "அழைப்பைத் துண்டியுங்கள். நம்பகமான எண்ணில் நிறுவனத்தை அழைத்து விசாரியுங்கள்."]
+ }
+};
+const REQUESTS = {money:"money", code:"lock", app:"app"};
+const quick = () => QUICK[S.lang];
+const SPEECH={en:"en-IN",hi:"hi-IN",ta:"ta-IN"};
+const URL1930="tel:1930",PORTAL="https://cybercrime.gov.in/",CHAKSHU="https://sancharsaathi.gov.in/sfc/";
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= state ================= */
+const guessLang=()=>{try{const l=navigator.language||"";return l.startsWith("hi")?"hi":l.startsWith("ta")?"ta":"en"}catch(e){return "en"}};
+const fresh=()=>({lang:preferredLanguage(),request:null,intent:null,caseChoice:null,indicator:"",moneyLost:null,screen:"start",prev:"start",practice:false,text:"",f:{amount:"",paid:-1,via:-1,kind:-1},edited:{},ans:[null,null,null],q:0,fixed:false,voice:true});
+const LANG_KEY = "aran-language";
+function preferredLanguage(){
+ try{
+  const language = localStorage.getItem(LANG_KEY);
+  if(Object.prototype.hasOwnProperty.call(T, language))return language;
+ }catch(e){}
+ return guessLang();
+}
+let S=fresh();
+try{const raw=sessionStorage.getItem("aran2");if(raw){S=Object.assign(fresh(),JSON.parse(raw));if(!T[S.lang])S.lang="en"}}catch(e){}
+const save=()=>{try{sessionStorage.setItem("aran2",JSON.stringify(S))}catch(e){}};
+const t=()=>T[S.lang];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const $=s=>document.querySelector(s);
+const say=m=>{const e=$("#say");e.textContent="";setTimeout(()=>e.textContent=m,60)};
+const shout=m=>{const e=$("#shout");e.textContent="";setTimeout(()=>e.textContent=m,60)};
+
+/* ================= the voice orb (Three.js) ================= */
+const Orb=(()=>{
+ const stage=$("#stage"),canvas=$("#orb");let mode="idle",level=0,ok=false,r,scene,cam,mesh,halo,mat,haloMat,clock;
+ // spring for amplitude and colour mix (threejs-animation: spring physics pattern)
+ class Spring{constructor(k=120,d=14){this.k=k;this.d=d;this.x=0;this.v=0;this.target=0}update(dt){const f=-this.k*(this.x-this.target)-this.d*this.v;this.v+=f*dt;this.x+=this.v*dt;return this.x}}
+ const amp=new Spring(90,12),warm=new Spring(60,12),spin=new Spring(40,10);
+ const TARGET={idle:[.10,0,.25],listening:[.18,1,.5],thinking:[.14,0,2.2],speaking:[.16,0,.6]};
+ function init(){
+ try{
+  if(!window.THREE||REDUCE||!window.ResizeObserver)return;
+  r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,.1,50);cam.position.z=6.2;
+  const noise=`vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 perm(vec4 x){return m289(((x*34.)+1.)*x);}vec4 tis(vec4 r){return 1.79284291400159-.85373472095314*r;}
+  float sn(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=m289(i);
+  vec4 p=perm(perm(perm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 nm=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=nm.x;p1*=nm.y;p2*=nm.z;p3*=nm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
+  mat=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uAmp:{value:.1},uWarm:{value:0}},transparent:true,
+   vertexShader:noise+`uniform float uT;uniform float uAmp;varying vec3 vN;varying vec3 vV;varying float vD;
+    void main(){float d=sn(normal*1.6+vec3(uT*.35))*uAmp+sn(normal*3.+vec3(uT*.8))*uAmp*.18;vD=d;vec3 p=position+normal*d;vec4 mv=modelViewMatrix*vec4(p,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform float uWarm;varying vec3 vN;varying vec3 vV;varying float vD;
+    void main(){float f=pow(1.-max(dot(vN,vV),0.),2.2);vec3 deep=vec3(.02,.24,.18);vec3 jade=vec3(.07,.55,.40);vec3 mint=vec3(.62,.98,.82);vec3 coral=vec3(1.,.55,.48);
+     vec3 rim=mix(mint,coral,uWarm*.55);vec3 c=mix(deep,jade,.55+vD*2.);c=mix(c,rim,f);c+=vec3(.9,1.,.95)*pow(max(dot(vN,normalize(vec3(-.4,.6,.7))),0.),24.)*.45;gl_FragColor=vec4(c,.97);}`});
+  mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(1,32),mat);scene.add(mesh);
+  // halo: a ring of soft points orbiting the orb
+  const N=240,pos=new Float32Array(N*3),seed=new Float32Array(N);
+  for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,rad=1.45+Math.random()*.55,y=(Math.random()-.5)*.5;pos.set([Math.cos(a)*rad,y,Math.sin(a)*rad],i*3);seed[i]=Math.random()}
+  const hg=new THREE.BufferGeometry();hg.setAttribute("position",new THREE.BufferAttribute(pos,3));hg.setAttribute("seed",new THREE.BufferAttribute(seed,1));
+  haloMat=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uAmp:{value:.1}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   vertexShader:`uniform float uT;uniform float uAmp;attribute float seed;varying float vA;void main(){vec3 p=position*(1.+uAmp*.9*sin(uT*2.+seed*12.));vec4 mv=modelViewMatrix*vec4(p,1.);vA=.35+.65*seed;gl_PointSize=(2.+seed*3.)*(6./-mv.z);gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(.6,1.,.83,(1.-d*2.)*vA*.8);}`});
+  halo=new THREE.Points(hg,haloMat);halo.rotation.x=.38;scene.add(halo);
+  clock=new THREE.Clock();ok=true;$("#fallback").hidden=true;
+  canvas.addEventListener("webglcontextlost",()=>{ok=false;$("#fallback").hidden=false},{once:true});
+  const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};
+  new ResizeObserver(size).observe(stage);size();
+  let frame=0,lastFrame=0;
+  function updateLoop(){
+   if(frame)cancelAnimationFrame(frame);
+   frame=0;
+   if(ok&&!document.hidden&&!stage.classList.contains("off")){
+    clock.getDelta();
+    frame=requestAnimationFrame(loop);
+   }
+  }
+  document.addEventListener("visibilitychange",updateLoop);
+  new MutationObserver(updateLoop).observe(stage,{attributes:true,attributeFilter:["class"]});
+  function loop(now){
+   frame=0;
+   if(!ok||document.hidden||stage.classList.contains("off"))return;
+   frame=requestAnimationFrame(loop);
+   if(now-lastFrame<30)return;
+   lastFrame=now;
+   const dt=Math.min(clock.getDelta(),.05),el=clock.getElapsedTime(),tg=TARGET[mode];
+   level*=Math.pow(.04,dt); // voice level decays between sounds
+   let speakPulse=mode==="speaking"?(Math.sin(el*9)*.5+.5)*(Math.sin(el*2.3)*.5+.5)*.12:0;
+   amp.target=tg[0]+level*.16+speakPulse*.7+(mode==="idle"?Math.sin(el*1.2)*.02:0);warm.target=tg[1];spin.target=tg[2];
+   const a=amp.update(dt),w=warm.update(dt),sp=spin.update(dt);
+   mat.uniforms.uT.value=el;mat.uniforms.uAmp.value=a;mat.uniforms.uWarm.value=w;
+   haloMat.uniforms.uT.value=el;haloMat.uniforms.uAmp.value=a;
+   mesh.rotation.y+=dt*sp*.3;halo.rotation.y-=dt*sp*.45;
+   const base=Math.min(1,Math.max(.62,stage.clientHeight/250)),breathe=1+Math.sin(el*1.4)*.015+a*.25;
+   mesh.scale.setScalar(base*breathe);halo.scale.setScalar(base);mesh.position.y=Math.sin(el*.9)*.03;r.render(scene,cam)}
+  updateLoop();
+ }catch(e){ok=false;$("#fallback").hidden=false}
+ }
+ return{init,set(m){mode=m;stage.dataset.mode=m;$("#orbStatus").textContent=t().orb[m]},pulse(v=1){level=Math.min(1,level+v*.7)},
+  show(h){stage.toggleAttribute("data-compact",h>0&&h<160);stage.classList.toggle("off",!h);if(h)stage.style.height=h+"px"}};
+})();
+
+/* ================= platform helpers ================= */
+const cap={dict:null,tts:null,dl:null};
+if(window.claude&&claude.use){claude.use("dictation").then(d=>cap.dict=d).catch(()=>{});claude.use("tts").then(x=>{cap.tts=x;if(x)render(false)}).catch(()=>{});claude.use("downloads").then(x=>cap.dl=x).catch(()=>{})}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canRead=()=>!!(cap.tts||window.speechSynthesis);
+
+/* speaking (read aloud / ask questions) */
+let reading=false;
+function speak(txt,onEnd){stopSpeak(true);reading=true;Orb.set("speaking");
+ const end=()=>{reading=false;Orb.set("idle");onEnd&&onEnd()};
+ if(cap.tts){cap.tts.speak(txt,{language:S.lang}).then(end).catch(end);return}
+ if(!window.speechSynthesis){end();return}
+ const u=new SpeechSynthesisUtterance(txt);u.lang=SPEECH[S.lang];u.rate=.92;u.onboundary=()=>Orb.pulse(.5);u.onend=u.onerror=end;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function stopSpeak(quiet){try{cap.tts&&cap.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(reading){reading=false;if(!quiet)Orb.set("idle")}}
+
+/* listening — one engine for both the story and spoken answers */
+let rec=null,listening=false,dictBound=false,sink=null;
+function listen(handlers){sink=handlers;
+ if(cap.dict){const d=cap.dict;let p;try{p=d.start()}catch(e){handlers.fail();return}
+  if(!dictBound){dictBound=true;d.onPartial&&d.onPartial(({text})=>{Orb.pulse(.35);sink&&sink.partial(text)});d.onFinal&&d.onFinal(({text})=>{Orb.pulse(.6);sink&&sink.final(text)});
+   d.onState&&d.onState(({state})=>{if(state==="listening"){listening=true;Orb.set("listening")}else if(listening){listening=false;Orb.set("idle");sink&&sink.end()}})}
+  listening=true;Orb.set("listening");Promise.resolve(p).catch(()=>{listening=false;Orb.set("idle");handlers.fail()});return}
+ if(!SR){handlers.fail("none");return}
+ try{rec=new SR();rec.lang=SPEECH[S.lang];rec.interimResults=true;rec.continuous=!handlers.short;
+  rec.onresult=e=>{let tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){Orb.pulse(.6);sink.final(x[0].transcript)}else tmp+=x[0].transcript}if(tmp){Orb.pulse(.3);sink.partial(tmp)}};
+  rec.onerror=e=>{const bad=e.error!=="aborted"&&e.error!=="no-speech";rec=null;listening=false;Orb.set("idle");bad?sink.fail():sink.end()};
+  rec.onend=()=>{if(listening){listening=false;Orb.set("idle");sink.end()}rec=null};
+  rec.start();listening=true;Orb.set("listening")}catch(e){listening=false;handlers.fail()}}
+function stopListen(){if(cap.dict&&listening){try{cap.dict.stop()}catch(e){}}if(rec){try{rec.stop()}catch(e){}}const was=listening;listening=false;Orb.set("idle");if(was&&sink)sink.end()}
+
+/* ================= understanding what was said ================= */
+const digits=s=>s.replace(/[०-९]/g,d=>"०१२३४५६७८९".indexOf(d)).replace(/[௦-௯]/g,d=>"௦௧௨௩௪௫௬௭௮௯".indexOf(d));
+function findAmount(s){s=digits(s);const m=s.match(/(?:₹|rs\.?|inr)\s*(\d[\d,]*)/i)||s.match(/(\d[\d,]*)\s*(?:rupees?|rupaye|रुपये|रुपए|रुपया|रु\.?|ரூபாய்|ரூ)/i);return m?m[1].replace(/,/g,""):""}
+const has=(s,a)=>a.some(w=>s.includes(w));
+function extract(){const s=S.text.toLowerCase(),f=S.f,e=S.edited;
+ if(!e.amount)f.amount=findAmount(S.text);
+ if(!e.paid)f.paid=has(s,["upi","gpay","google pay","phonepe","paytm","bhim"])?1:has(s,["card","कार्ड","கார்டு"])?2:has(s,["neft","imps","transfer","ट्रांसफ़र","பரிமாற்றம்"])?3:f.amount?4:-1;
+ if(!e.via)f.via=has(s,["whatsapp","व्हाट्सएप"])?1:has(s,["sms","message","मैसेज","செய்தி","மெசேஜ்"])?2:has(s,["call","कॉल","फ़ोन","फोन","அழைப்பு","போன்"])?0:has(s,["link","website","लिंक","லிங்க்"])?3:has(s,["email","mail","ईमेल","மின்னஞ்சல்"])?4:-1;
+ if(!e.kind)f.kind=has(s,["anydesk","teamviewer","quicksupport","screen share","स्क्रीन","திரை"])?6:has(s,["police","cbi","arrest","customs","courier","पुलिस","अरेस्ट","போலீஸ்","காவல்","கைது"])?1:has(s,["kyc","bank","बैंक","வங்கி"])?0:has(s,["job","task","work from home","नौकरी","வேலை"])?2:has(s,["lottery","prize","won","लॉटरी","इनाम","லாட்டரி","பரிசு"])?3:has(s,["customer care","refund","helpline","कस्टमर","வாடிக்கையாளர்"])?4:has(s,["invest","trading","stock","crypto","निवेश","முதலீடு"])?5:7}
+function parseAnswer(txt){const clean=s=>s.normalize("NFC").toLowerCase().trim().replace(/[,.!?।…]+$/u,"").trim();const s=clean(txt),W=t().words;for(const k of ["ns","no","yes"])if(W[k].some(w=>s===clean(w)))return k;return null}
+
+/* ================= guidance ================= */
+function plan(){const [m,d,a]=S.ans,yes=v=>v==="yes"||v==="ns";let level="careful",cat="contact",list=[];
+ if(yes(m)){level="urgent";cat="money";list.push("a1930","aBank","aProof","aReport")}
+ if(yes(a)){if(level!=="urgent")cat="access";level="urgent";list.push("aCut","aPass")}
+ if(yes(d)){if(level==="careful"){level="important";cat="details"}list.push("aBlockCard","aPass")}
+ if(yes(a)&&!yes(m))list.push("aWatch","a1930");
+ if(!list.length)list.push("aNoReply","aBlockNum","aChakshu");else if(!yes(m))list.push("aProof");
+ return{level,cat,list:[...new Set(list)]}}
+const actBtn=k=>k==="a1930"?`<a class="btn red sm" href="${URL1930}">${ic("phone")}${t().callNow}</a>`:k==="aReport"?`<a class="btn sec sm" href="${PORTAL}" target="_blank" rel="noopener">${ic("ext")}cybercrime.gov.in</a>`:k==="aChakshu"?`<a class="btn sec sm" href="${CHAKSHU}" target="_blank" rel="noopener">${ic("ext")}sancharsaathi.gov.in</a>`:"";
+
+
+/* Each entry has a response group, three display names, and phrases people might say. */
+const CASES = [
+ ["coercion","Digital arrest","डिजिटल गिरफ्तारी","டிஜிட்டல் கைது","digital arrest|video call arrest|police video call|cbi officer|वीडियो कॉल पर गिरफ्तारी|வீடியோவில் கைது"],
+ ["financial","Bank, KYC or card expiry call","बैंक, KYC या कार्ड की कॉल","வங்கி, KYC அல்லது அட்டை அழைப்பு","kyc|card expiry|card expired|bank called|bank otp|bank wanted my otp|केवाईसी|கார்டு காலாவதி"],
+ ["verify","Fake customer care","नकली ग्राहक सेवा","போலி வாடிக்கையாளர் சேவை","customer care|customer service number|google maps number|fake helpline|कस्टमर केयर|வாடிக்கையாளர் சேவை"],
+ ["device","Screen-sharing fraud","स्क्रीन साझा करने की ठगी","திரைப் பகிர்வு மோசடி","anydesk|teamviewer|quicksupport|screen share|screen sharing|स्क्रीन शेयर|திரையைப் பகிர"],
+ ["impersonation","Cloned voice","नकली आवाज़","போலிக் குரல்","voice clone|cloned voice|voice cloning|ai voice|नकली आवाज़|போலி குரல்"],
+ ["sim","SIM swap or call forwarding","SIM बदलना या कॉल फ़ॉरवर्डिंग","SIM மாற்றம் அல்லது அழைப்புத் திசைமாற்றம்","sim swap|call forwarding|calls forwarded|duplicate sim|सिम स्वैप|कॉल फॉरवर्ड|சிம் மாற்றம்"],
+ ["verify","Utility disconnection threat","बिजली या पानी काटने की धमकी","மின் அல்லது குடிநீர் இணைப்பைத் துண்டிக்கும் மிரட்டல்","electricity cut|power cut|disconnect electricity|electricity bill|बिजली बिल|மின்சார பில்"],
+ ["verify","Fake courier, India Post or customs alert","नकली कूरियर, डाक या कस्टम्स खबर","போலி கூரியர், அஞ்சல் அல்லது சுங்க அறிவிப்பு","courier|india post|customs|parcel held|कूरियर|कस्टम्स|கூரியர்|சுங்கம்"],
+ ["financial","Fake rewards or cashback","नकली रिवॉर्ड या कैशबैक","போலி ரிவார்டு அல்லது கேஷ்பேக்","reward points|cashback expiry|cashback|रिवॉर्ड पॉइंट|கேஷ்பேக்"],
+ ["verify","Fake traffic fine or FASTag alert","नकली चालान या FASTag खबर","போலி போக்குவரத்து அபராதம் அல்லது FASTag அறிவிப்பு","challan|fastag|traffic fine|चालान|இ சலான்"],
+ ["device","Malicious Android app file","ख़तरनाक Android ऐप फ़ाइल","ஆபத்தான Android செயலிக் கோப்பு","apk|android package|installed a fake app|एपीके|ஏபிகே"],
+ ["investment","Fake part-time job or paid tasks","नकली पार्ट-टाइम काम या टास्क","போலி பகுதி நேர வேலை அல்லது பணிகள்","prepaid task|task scam|paid task|part time job|like videos for money|पार्ट टाइम|பகுதி நேர வேலை"],
+ ["account","WhatsApp account takeover","WhatsApp खाते पर कब्ज़ा","WhatsApp கணக்கைக் கைப்பற்றுதல்","whatsapp hijack|whatsapp hacked|whatsapp account taken|whatsapp locked out|व्हाट्सऐप हैक|வாட்ஸ்அப் ஹேக்"],
+ ["impersonation","Lost phone or family emergency impersonation","खोए फ़ोन या पारिवारिक आपात स्थिति का बहाना","தொலைந்த போன் அல்லது குடும்ப அவசரக் காரணம்","lost phone|new number dad|new number mum|family emergency|emergency money|फ़ोन खो गया|போன் தொலைந்தது"],
+ ["coercion","Instant loan app threats","लोन ऐप की धमकी","கடன் செயலி மிரட்டல்","loan app|instant loan|loan extortion|लोन ऐप|கடன் செயலி"],
+ ["investment","Fake investment or trading group","नकली निवेश या ट्रेडिंग समूह","போலி முதலீடு அல்லது வர்த்தகக் குழு","ponzi|fake stock|trading group|crypto group|guaranteed returns|नकली निवेश|போலி முதலீடு"],
+ ["investment","Romance-investment scam","प्रेम के बहाने निवेश की ठगी","காதல் மூலம் முதலீட்டு மோசடி","pig butchering|romance investment|online partner told me to invest|प्रेम निवेश|காதல் முதலீடு"],
+ ["impersonation","Fake social media profile","नकली सोशल मीडिया प्रोफ़ाइल","போலி சமூக ஊடகக் கணக்கு","profile cloned|cloned my profile|profile cloning|fake profile|duplicate instagram|नकली प्रोफ़ाइल|போலி சுயவிவரம்"],
+ ["verify","Fake shopping or giveaway page","नकली खरीदारी या इनाम पेज","போலி ஷாப்பிங் அல்லது பரிசுப் பக்கம்","fake shopping|fake shop|fake giveaway|giveaway|e commerce scam|नकली वेबसाइट से खरीदारी|போலி கடை"],
+ ["coercion","Dating app venue scam","डेटिंग ऐप से महँगे बिल की ठगी","டேட்டிங் செயலி மூலம் விடுதிக் கட்டண மோசடி","dating app pub|dating app lounge|dating app bar|inflated bar bill|डेटिंग ऐप बार|டேட்டிங் பார்"],
+ ["coercion","Intimate-image blackmail","निजी तस्वीरों से ब्लैकमेल","தனிப்பட்ட படங்களை வைத்து மிரட்டல்","sextortion|private video blackmail|intimate image blackmail|threatened to share my video|निजी वीडियो की धमकी|தனிப்பட்ட வீடியோ மிரட்டல்"],
+ ["impersonation","Fake video impersonation","नकली वीडियो से पहचान की नकल","போலி வீடியோ ஆள்மாறாட்டம்","deepfake|fake video call|डीपफेक|டீப்ஃபேக்"],
+ ["payment","QR code to receive money","पैसे पाने के लिए QR स्कैन","பணம் பெற QR ஸ்கேன்","scan qr to receive|scan qr to get|scan qr code to receive|scan a qr code to receive|receive money through qr|पैसे पाने के लिए qr|பணம் பெற qr"],
+ ["payment","UPI request for money","UPI से पैसे माँगने का अनुरोध","UPI பணம் கோரிக்கை","upi collect|collect request|payment request on upi|approve a upi request|यूपीआई कलेक्ट|upi பணம் கோரிக்கை"],
+ ["payment","Replaced QR sticker","बदला हुआ QR स्टिकर","மாற்றப்பட்ட QR ஸ்டிக்கர்","qr sticker|qr swapping|swapped qr|qr pasted over|क्यूआर स्टिकर|qr ஸ்டிக்கர்"],
+ ["merchant","Fake payment screenshot or soundbox","नकली भुगतान स्क्रीनशॉट या साउंडबॉक्स","போலி பணப் பரிமாற்றப் படம் அல்லது ஒலி","payment screenshot|soundbox|sound box|fake payment proof|नकली पेमेंट स्क्रीनशॉट|போலி பணம் செலுத்திய படம்"],
+ ["payment","Accidental transfer refund trick","गलत ट्रांसफ़र बताकर पैसे वापस माँगना","தவறாக அனுப்பியதாகச் சொல்லிப் பணம் கேட்பது","accidental transfer|wrong transfer|sent by mistake|return money by mistake|गलती से पैसे भेजे|தவறாக பணம் அனுப்பினேன்"],
+ ["financial","Fake payment page","नकली भुगतान पेज","போலிப் பணம் செலுத்தும் பக்கம்","payment gateway|fake checkout|cloned payment|पेमेंट गेटवे|போலி கட்டணப் பக்கம்"],
+ ["financial","ATM or card machine skimming","ATM या कार्ड मशीन से जानकारी की चोरी","ATM அல்லது அட்டை இயந்திரத்தில் தரவுத் திருட்டு","card skimming|atm skimming|card skimmer|pos skimming|एटीएम स्किमिंग|ஏடிஎம் ஸ்கிம்மிங்"],
+ ["financial","Unauthorised online card charges","बिना अनुमति ऑनलाइन कार्ड भुगतान","அனுமதியற்ற ஆன்லைன் அட்டைக் கட்டணம்","card not present|bin testing|online charges on my card|unknown card charges|कार्ड से अनजान भुगतान|தெரியாத அட்டை கட்டணம்"],
+ ["verify","Fake tax or legal notice","नकली टैक्स या कानूनी नोटिस","போலி வரி அல்லது சட்ட அறிவிப்பு","income tax notice|gst notice|legal notice|tax refund email|टैक्स नोटिस|வரி நோட்டீஸ்"],
+ ["verify","Fake job or overseas visa","नकली नौकरी या विदेशी वीज़ा","போலி வேலை அல்லது வெளிநாட்டு விசா","job offer|overseas visa|visa offer|visa scam|विदेशी नौकरी|வெளிநாட்டு வேலை"],
+ ["business","Invoice or business email fraud","बिल या कारोबारी ईमेल की ठगी","விலைப்பட்டியல் அல்லது வணிக மின்னஞ்சல் மோசடி","business email compromise|invoice fraud|invoice scam|changed bank details|बिल में बैंक खाता बदला|போலி விலைப்பட்டியல்"],
+ ["verify","Fake subscription renewal","नकली सब्सक्रिप्शन नवीनीकरण","போலி சந்தா புதுப்பிப்பு","auto renewal|antivirus renewal|renewal invoice|एंटीवायरस रिन्यूअल|ஆண்டிவைரஸ் புதுப்பிப்பு"],
+ ["account","Fake game currency or skins","नकली गेम करेंसी या स्किन","போலி கேம் நாணயம் அல்லது ஸ்கின்","game currency|skin phishing|free skins|free robux|गेम स्किन|கேம் ஸ்கின்"],
+ ["verify","Fake esports tournament or betting app","नकली ईस्पोर्ट्स टूर्नामेंट या सट्टा ऐप","போலி ஈஸ்போர்ட்ஸ் போட்டி அல்லது பந்தய செயலி","esports tournament|betting app|fake tournament|सट्टा ऐप|பந்தய செயலி"],
+ ["account","Game account trading scam","गेम अकाउंट खरीदने-बेचने की ठगी","கேம் கணக்கு விற்பனை மோசடி","game account trading|fake middleman|bought a game account|sold my game account|गेम अकाउंट बेचना|கேம் கணக்கு விற்பனை"],
+ ["device","Malware in game mods or cheats","गेम मॉड या चीट में हानिकारक सॉफ़्टवेयर","கேம் மாட் அல்லது சீட்டில் தீங்கிழைக்கும் மென்பொருள்","infostealer|game mod|game mods|game cheat|गेम मॉड|கேம் மாட்"],
+ ["child","Child threatened or exploited online","ऑनलाइन बच्चे का शोषण या धमकी","ஆன்லைனில் குழந்தைக்கு சுரண்டல் அல்லது மிரட்டல்","online grooming|child exploitation|minor exploitation|child sexual abuse|asked my child for photos|asked my child for pictures|asked my daughter for private photos|बच्चे का शोषण|குழந்தை சுரண்டல்"],
+ ["financial","Fraud using Aadhaar biometrics","आधार बायोमेट्रिक से ठगी","ஆதார் பயோமெட்ரிக் மோசடி","aeps|aadhaar biometric|aadhaar fingerprint|आधार बायोमेट्रिक|ஆதார் கைரேகை"],
+ ["device","Unsafe public USB charging","सार्वजनिक USB चार्जिंग का खतरा","பொது USB சார்ஜிங் ஆபத்து","juice jacking|public usb|public charging port|सार्वजनिक चार्जिंग|பொது usb"],
+ ["device","Fake or unsafe public Wi-Fi","नकली या असुरक्षित सार्वजनिक वाई-फ़ाई","போலி அல்லது பாதுகாப்பற்ற பொது வைஃபை","evil twin|rogue wifi|fake wifi|public wifi|नकली वाईफाई|போலி வைஃபை"],
+ ["verify","Fake government benefits page","सरकारी लाभ का नकली पेज","போலி அரசு நலத்திட்டப் பக்கம்","welfare portal|subsidy portal|fake subsidy|government grant|सरकारी सब्सिडी|அரசு மானியம்"],
+ ["investment","Fake help getting your money back","पैसे वापस दिलाने की नकली मदद","பணத்தை மீட்டுத் தருவதாக ஏமாற்றுதல்","cyber recovery|fake hacker|recovery scam|recover my money for a fee|पैसे वापस दिलाने की फीस|பணத்தை மீட்க கட்டணம்"],
+ ["business","Asked to move money for someone","किसी के लिए पैसे आगे भेजने को कहा","வேறொருவருக்காகப் பணம் அனுப்பச் சொன்னது","money mule|use my bank account|move money for someone|receive and forward money|खाते से पैसे आगे भेजो|கணக்கில் பணம் பெற்று அனுப்ப"],
+ ["impersonation","Matrimonial or NRI marriage scam","शादी या NRI रिश्ते की ठगी","திருமண இணையதளம் அல்லது வெளிநாட்டு வரன் மோசடி","matrimonial|nri groom|nri bride|marriage site|शादी की वेबसाइट|திருமண இணையதளம்"],
+ ["verify","Fake hotel, homestay or darshan booking","नकली होटल, होमस्टे या दर्शन बुकिंग","போலி ஹோட்டல், தங்குமிடம் அல்லது தரிசன முன்பதிவு","hotel booking|homestay|darshan booking|fake hotel|दर्शन बुकिंग|தரிசன முன்பதிவு"],
+ ["device","Harmful extension or PDF converter","हानिकारक ब्राउज़र एक्सटेंशन या PDF कन्वर्टर","தீங்கான உலாவி நீட்சி அல்லது PDF மாற்றி","browser extension|pdf converter|extension hijack|ब्राउज़र एक्सटेंशन|உலாவி நீட்சி"],
+ ["account","Leaked or reused passwords","लीक या दोबारा इस्तेमाल हुआ पासवर्ड","கசிந்த அல்லது மீண்டும் பயன்படுத்திய கடவுச்சொல்","credential stuffing|dark web|data leak|leaked password|password reused|पासवर्ड लीक|கடவுச்சொல் கசிவு"],
+ ["device","Compromised smart home device","स्मार्ट होम उपकरण में घुसपैठ","ஸ்மார்ட் வீட்டு கருவியில் ஊடுருவல்","smart home|iot device|camera hacked|smart camera|स्मार्ट कैमरा हैक|ஸ்மார்ட் கேமரா"]
+];
+const normalise = value => " " + value.normalize("NFKC").toLowerCase()
+ .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim() + " ";
+const signatures = CASES.map(entry => [
+ ...entry.slice(1,4), ...entry[4].split("|")
+].map(normalise));
+function suggestCase(text) {
+ const story = normalise(text);
+ const scores = signatures.map(phrases => Math.max(0, ...phrases.filter(phrase => story.includes(phrase)).map(phrase => phrase.length)));
+ const child = CASES.findIndex(entry => entry[0] === "child");
+ if(scores[child])return child;
+ const top = Math.max(...scores);
+ return top && scores.indexOf(top) === scores.lastIndexOf(top) ? scores.indexOf(top) : -1;
+}
+const localeIndex = () => ({en:1,hi:2,ta:3}[S.lang]);
+const caseName = index => CASES[index]?.[localeIndex()] ?? intake().unknown;
+const reportSite = "https://cybercrime.gov.in/webform/cyber_suspect.aspx";
+
+
+const INTAKE = {
+ en:{
+  home:"Report cybercrime", pitch:"Tell Aran in your own words.", report:"Report what happened",
+  tip:"Share a tip", reportTitle:"What happened?", tipTitle:"What did you notice?",
+  tipHint:"Tell us about a suspicious call, message, account or website.",
+  hint:"Tell us what they said, sent or asked you to do.", secret:"Keep passwords, PINs and one-time codes private.", review:"Review draft",
+  reportDraft:"Your report draft", tipDraft:"Your tip draft", suggested:"Possible type",
+  unknown:"Other or unsure", typeEdit:"Change the type", nextStep:"What to do now",
+  identifier:"Suspicious number, link or username (optional)", officialReport:"Open official complaint form", officialTip:"Open official tip form",
+  copy:"Copy draft", moneyLost:"Money was taken or sent", moneyAction:"Contact your bank or payment app and call 1930 now.",
+  childLine:"Call 1098", emergency:"Immediate danger? Call 112", draftNote:"Copy this draft and finish on the official site.",
+  detailed:"More help with this incident", switchTip:"Use as a tip", switchReport:"Use as an incident report"
+ },
+ hi:{
+  home:"साइबर अपराध की रिपोर्ट", pitch:"अरन को अपने शब्दों में बताएँ।", report:"घटना बताएँ",
+  tip:"संदिग्ध गतिविधि बताएँ", reportTitle:"क्या हुआ?", tipTitle:"आपने क्या देखा?",
+  tipHint:"किसी संदिग्ध कॉल, संदेश, खाते या वेबसाइट के बारे में बताएँ।",
+  hint:"बताएँ कि उन्होंने क्या कहा, भेजा या करने को कहा।", secret:"पासवर्ड, पिन और OTP किसी को न बताएँ।", review:"मसौदा देखें",
+  reportDraft:"आपकी रिपोर्ट का मसौदा", tipDraft:"आपकी सूचना का मसौदा", suggested:"संभावित प्रकार",
+  unknown:"कुछ और या पता नहीं", typeEdit:"प्रकार बदलें", nextStep:"अब क्या करें",
+  identifier:"संदिग्ध नंबर, लिंक या यूज़रनेम (वैकल्पिक)", officialReport:"सरकारी शिकायत फ़ॉर्म खोलें", officialTip:"सरकारी सूचना फ़ॉर्म खोलें",
+  copy:"मसौदा कॉपी करें", moneyLost:"पैसे निकले या भेजे गए", moneyAction:"अपने बैंक या भुगतान ऐप से संपर्क करें और अभी 1930 पर कॉल करें।",
+  childLine:"1098 पर कॉल करें", emergency:"तुरंत खतरा है? 112 पर कॉल करें", draftNote:"मसौदा कॉपी करें और सरकारी साइट पर फ़ॉर्म पूरा करें।",
+  detailed:"इस घटना में और मदद", switchTip:"इसे संदिग्ध सूचना बनाएँ", switchReport:"इसे घटना की रिपोर्ट बनाएँ"
+ },
+ ta:{
+  home:"சைபர் குற்றத்தைப் புகாரளியுங்கள்", pitch:"அரனிடம் உங்கள் சொற்களில் சொல்லுங்கள்.", report:"நடந்ததைப் புகாரளி",
+  tip:"சந்தேகத் தகவலைப் பகிர்", reportTitle:"என்ன நடந்தது?", tipTitle:"எதை கவனித்தீர்கள்?",
+  tipHint:"சந்தேகமான அழைப்பு, செய்தி, கணக்கு அல்லது இணையதளம் பற்றிச் சொல்லுங்கள்.",
+  hint:"அவர்கள் என்ன சொன்னார்கள், அனுப்பினார்கள் அல்லது செய்யச் சொன்னார்கள்?", secret:"கடவுச்சொல், PIN, OTP எண்களை யாரிடமும் சொல்லாதீர்கள்.", review:"வரைவைப் பாருங்கள்",
+  reportDraft:"உங்கள் புகார் வரைவு", tipDraft:"உங்கள் தகவல் வரைவு", suggested:"சாத்தியமான வகை",
+  unknown:"வேறு வகை அல்லது தெரியவில்லை", typeEdit:"வகையை மாற்று", nextStep:"இப்போது என்ன செய்யலாம்?",
+  identifier:"சந்தேகமான எண், இணைப்பு அல்லது பயனர் பெயர் (விருப்பம்)", officialReport:"அதிகாரப்பூர்வ புகார் படிவத்தைத் திற", officialTip:"அதிகாரப்பூர்வ தகவல் படிவத்தைத் திற",
+  copy:"வரைவை நகலெடு", moneyLost:"பணம் எடுக்கப்பட்டது அல்லது அனுப்பப்பட்டது", moneyAction:"வங்கி அல்லது பணப் பரிமாற்றச் செயலியைத் தொடர்புகொண்டு உடனே 1930ஐ அழையுங்கள்.",
+  childLine:"1098ஐ அழை", emergency:"உடனடி ஆபத்தா? 112ஐ அழை", draftNote:"வரைவை நகலெடுத்து அதிகாரப்பூர்வ தளத்தில் படிவத்தைப் பூர்த்தி செய்யுங்கள்.",
+  detailed:"இந்தச் சம்பவத்திற்கு மேலும் உதவி", switchTip:"சந்தேகத் தகவலாக மாற்று", switchReport:"சம்பவப் புகாராக மாற்று"
+ }
+};
+const intake = () => INTAKE[S.lang];
+const NEXT_STEP = {
+ generic:["If safe, keep the message or account details for your report.","सुरक्षित हो तो रिपोर्ट के लिए संदेश या खाते की जानकारी रखें।","பாதுகாப்பாக இருந்தால் புகாருக்காக செய்தி அல்லது கணக்கு விவரங்களை வைத்துக்கொள்ளுங்கள்."],
+ verify:["Check the request using an official number or site you already trust.","भरोसेमंद आधिकारिक नंबर या वेबसाइट से अनुरोध की जाँच करें।","நம்பகமான அதிகாரப்பூர்வ எண் அல்லது தளத்தில் கோரிக்கையைச் சரிபாருங்கள்."],
+ financial:["If you shared bank details or see a payment you did not make, call your bank using its official number.","बैंक की जानकारी साझा की या अनजान भुगतान दिखा? बैंक के आधिकारिक नंबर पर कॉल करें।","வங்கி விவரங்களைப் பகிர்ந்தீர்களா அல்லது தெரியாத கட்டணமா? வங்கியின் அதிகாரப்பூர்வ எண்ணை அழையுங்கள்."],
+ coercion:["End contact if safe. Ask someone you trust for help and report the threat.","सुरक्षित हो तो संपर्क रोकें। भरोसेमंद व्यक्ति से मदद लें और धमकी की रिपोर्ट करें।","பாதுகாப்பாக இருந்தால் தொடர்பை நிறுத்துங்கள். நம்பகமானவரிடம் உதவி கேட்டு மிரட்டலைப் புகாரளியுங்கள்."],
+ child:["Contact a trusted adult or Child Helpline. Keep the account name or URL. Avoid downloading or forwarding intimate images.","भरोसेमंद वयस्क या चाइल्ड हेल्पलाइन से संपर्क करें। खाते का नाम या लिंक रखें। निजी तस्वीरें डाउनलोड या आगे न भेजें।","நம்பகமான பெரியவரையோ குழந்தைகள் உதவி எண்ணையோ தொடர்புகொள்ளுங்கள். கணக்குப் பெயர் அல்லது இணைப்பை வைத்துக்கொள்ளுங்கள். தனிப்பட்ட படங்களைப் பதிவிறக்கவோ பகிரவோ வேண்டாம்."],
+ device:["Disconnect the affected device if you suspect someone has access. Use another trusted device to secure your accounts.","अगर किसी और के पास पहुँच होने का शक है, तो डिवाइस का इंटरनेट बंद करें। खातों को सुरक्षित करने के लिए भरोसेमंद डिवाइस इस्तेमाल करें।","யாராவது அணுகுவதாகச் சந்தேகம் இருந்தால் இணைய இணைப்பைத் துண்டியுங்கள். வேறு நம்பகமான சாதனத்தில் கணக்குகளைப் பாதுகாக்குங்கள்."],
+ sim:["Call your mobile operator from a different phone.","दूसरे फ़ोन से मोबाइल ऑपरेटर को कॉल करें।","வேறொரு போனில் மொபைல் சேவை நிறுவனத்தை அழையுங்கள்."],
+ impersonation:["Call the person or organisation using a number you already know.","उस व्यक्ति या संस्था के पहले से भरोसेमंद नंबर पर कॉल करें।","அந்த நபர் அல்லது நிறுவனத்தை ஏற்கெனவே தெரிந்த எண்ணில் அழையுங்கள்."],
+ investment:["Pause payments. Verify the offer independently before sending money or fees.","भुगतान रोकें। पैसे या शुल्क देने से पहले प्रस्ताव की अलग से जाँच करें।","பணம் செலுத்துவதை நிறுத்துங்கள். பணமோ கட்டணமோ அனுப்பும் முன் சலுகையைச் சரிபாருங்கள்."],
+ account:["Use the service’s official account recovery page. If you can sign in, change your password and sign out other sessions.","सेवा के आधिकारिक खाता रिकवरी पेज का उपयोग करें। लॉग इन कर सकें तो पासवर्ड बदलें और अन्य डिवाइस से लॉग आउट करें।","அதிகாரப்பூர்வ கணக்கு மீட்புப் பக்கத்தைப் பயன்படுத்துங்கள். உள்நுழைய முடிந்தால் கடவுச்சொல்லை மாற்றி மற்ற அமர்வுகளிலிருந்து வெளியேறுங்கள்."],
+ payment:["Open your own bank or UPI app to check the transaction before you approve or return money.","पैसे मंज़ूर या वापस करने से पहले अपने बैंक या UPI ऐप में लेनदेन देखें।","பணத்தை அனுமதிக்கும் அல்லது திருப்பி அனுப்பும் முன் உங்கள் வங்கி அல்லது UPI செயலியில் பரிமாற்றத்தைப் பாருங்கள்."],
+ merchant:["Check that money arrived in your own account before handing over goods.","सामान देने से पहले अपने खाते में रकम आने की पुष्टि करें।","பொருளை வழங்கும் முன் உங்கள் கணக்கில் பணம் வந்ததா என்று பாருங்கள்."],
+ business:["Pause the transfer and verify with the organisation using contact details you already know.","ट्रांसफ़र रोकें और पहले से भरोसेमंद संपर्क से संस्था को फ़ोन करें।","பணப் பரிமாற்றத்தை நிறுத்துங்கள். ஏற்கெனவே தெரிந்த எண்ணில் நிறுவனத்தை அழையுங்கள்."]
+};
+const selectedCase = () => S.caseChoice ?? suggestCase(S.text);
+const lossSignals = [
+ "money was taken","money was stolen","debited without my permission","unauthorized transaction","unauthorised transaction",
+ "money was deducted","money left my account","i sent them","i paid them","i transferred the money",
+ "पैसे कट गए","पैसे निकाल लिए","मैंने पैसे भेजे","பணம் எடுக்கப்பட்டது","பணம் அனுப்பிவிட்டேன்","கணக்கில் இருந்து பணம் எடுக்கப்பட்டது"
+].map(normalise);
+function moneyAtRisk(text){
+ const story=normalise(text);
+ return lossSignals.some(phrase=>story.includes(phrase));
+}
+function intakeReview(){
+ const w=intake(), chosen=selectedCase();
+ const child=[chosen,suggestCase(S.text)].some(index=>CASES[index]?.[0]==="child");
+ const group=child?"child":CASES[chosen]?.[0]||"generic";
+ const loss=S.moneyLost??moneyAtRisk(S.text);
+ const tip=S.intent==="tip"&&!child&&!loss;
+ const action=loss&&!child?w.moneyAction:NEXT_STEP[group][localeIndex()-1];
+ return `<div class="stack report-review">
+  <h1 tabindex="-1">${tip?w.tipDraft:w.reportDraft}</h1>
+  <section class="first ${loss||child?"urgent":"careful"}" aria-labelledby="intake-action">
+   <h2 id="intake-action">${w.nextStep}</h2><p>${action}</p>
+   ${child?`<a class="btn red sm" href="tel:1098">${ic("phone")}${w.childLine}</a>`:""}
+   ${loss?`<a class="btn red sm" href="${URL1930}">${ic("phone")}${t().callNow}</a>`:""}
+   ${child||group==="coercion"?`<a class="btn link sm" href="tel:112">${w.emergency}</a>`:""}
+  </section>
+  <label class="toggle"><input type="checkbox" id="moneyLost"${loss?" checked":""}><span>${w.moneyLost}</span></label>
+  <div class="report-type"><p><b>${w.suggested}</b> · ${caseName(chosen)}</p>
+   <details class="type" id="case-type"><summary>${w.typeEdit}</summary>
+   <label class="sr" for="caseChoice">${w.typeEdit}</label>
+   <select class="f" id="caseChoice"><option value="-1">${w.unknown}</option>
+   ${CASES.map((entry,i)=>`<option value="${i}"${i===chosen?" selected":""}>${entry[localeIndex()]}</option>`).join("")}</select></details>
+  </div>
+  <p class="note">${ic("info")}<span>${w.draftNote}</span></p>
+  <button class="btn sec" data-act="copyIntake">${ic("copy")}${w.copy}</button><div id="done" role="status"></div>
+  <a class="btn pri" href="${tip?reportSite:PORTAL}" target="_blank" rel="noopener noreferrer">${ic("ext")}${tip?w.officialTip:w.officialReport}</a>
+  <div class="transcript report-story">${esc(S.text)}</div>
+  <div><label class="lbl" for="indicator">${w.identifier}</label><input id="indicator" maxlength="400" spellcheck="false" autocomplete="off" value="${esc(S.indicator)}"></div>
+  ${!child&&!loss?`<button class="btn link" data-act="switchIntent">${tip?w.switchReport:w.switchTip}</button>`:""}
+  ${!child&&!tip?`<button class="btn link" data-go="check">${w.detailed}</button>`:""}
+  ${backBtn("tell",t().edit)}</div>`;
+}
+
+/* ================= pieces ================= */
+const helpList=()=>`<div class="help">
+ <a class="hrow call" href="${URL1930}"><span class="ic">${ic("phone")}</span><b>${t().call1930}</b><span>${t().call1930Sub}</span></a>
+ <a class="hrow" href="${PORTAL}" target="_blank" rel="noopener"><span class="ic">${ic("globe")}</span><b>${t().reportOnline}</b><span>${t().reportOnlineSub}</span></a>
+ <div class="hrow"><span class="ic">${ic("bank")}</span><b>${t().callBank}</b><span>${t().callBankSub}</span></div></div>`;
+const prog=n=>`<div class="prog"><p>${t().stepOf.replace("{n}",n)} · ${t().steps[n-1]}</p><div class="segs" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div></div>`;
+const backBtn=(to,label)=>`<button class="btn link" data-go="${to}">${ic("back")}${label||t().back}</button>`;
+const optLabel=(arr,i)=>i>=0?arr[i]:t().notMentioned;
+const ansWord=v=>v?t()[v]:"—";
+const sel=(id,arr,v)=>`<select class="f" id="${id}"><option value="-1"${v<0?" selected":""}>${t().notMentioned}</option>${arr.map((o,i)=>`<option value="${i}"${i===v?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+const rupee=a=>a?"₹"+Number(a).toLocaleString("en-IN"):t().notMentioned;
+const voiceToggle=()=>canRead()?`<label class="toggle"><input type="checkbox" id="voiceOn"${S.voice?" checked":""}>${ic("speaker")}<span>${t().voiceOn}</span></label>`:"";
+
+/* ================= screens ================= */
+const STAGE={start:204,tell:250,q:190,advice:112,help:0,check:0,plan:0,summary:0};
+const V={
+start:()=>`<div class="stack home">
+ <div><h1 tabindex="-1">${intake().home}</h1><p class="lede">${intake().pitch}</p></div>
+ <button class="btn pri" data-act="begin">${ic("mic")}${intake().report}</button>
+ <button class="btn sec" data-act="tip">${ic("msg")}${intake().tip}</button>
+ <button class="btn link" data-go="requests">${ic("phone")}${quick().check}</button>
+ <details class="type"><summary>${ic("book")}${t().startPractice}</summary><div class="secondary">
+  <button class="btn link" data-go="callDemo">${quick().demo}</button>
+  <button class="btn link" data-act="practice">${t().playExample}</button>
+ </div></details></div>`,
+intakeReview,
+callDemo:()=>`<div class="stack">
+ <h1 tabindex="-1">${quick().incoming}</h1>
+ <div class="alert call-warning" role="status">${ic("alert")}<span><strong>${quick().warning}</strong>${quick().private}</span></div>
+ <div class="call-actions">
+  <button class="btn red" data-go="start">${quick().decline}</button>
+  <button class="btn sec" data-go="requests">${quick().answer}</button>
+ </div>
+ </div>`,
+requests:()=>`<div class="stack">
+ <h1 tabindex="-1">${quick().asked}</h1>
+ <div class="quick-options">${Object.entries(REQUESTS).map(([key,icon])=>`
+  <button class="btn sec" data-request="${key}">${ic(icon)}${quick()[key][0]}${ic("next")}</button>`).join("")}</div>
+ ${backBtn("start")}</div>`,
+advice:()=>{const [,title,action]=quick()[S.request];return `<div class="stack">
+ <h1 tabindex="-1">${title}</h1><p class="lede" id="quick-action">${action}</p>
+ <button class="btn pri" data-act="listenAdvice" id="listenAdvice">${ic("speaker")}<span>${quick().listen}</span></button>
+ <p class="note listen-feedback" id="audioStatus" role="status"></p>
+ ${backBtn("requests")}</div>`},
+help:()=>`<div class="stack">${backBtn(S.prev,t().backTo)}
+ <h1 tabindex="-1">${t().helpH}</h1><p class="lede">${t().helpP}</p>${helpList()}
+ <a class="hrow" href="${CHAKSHU}" target="_blank" rel="noopener"><span class="ic">${ic("msg")}</span><b>${t().suspicious}</b><span>${t().suspiciousSub}</span></a>
+ <button class="btn sec" data-go="${S.prev}">${ic("back")}${t().backTo}</button></div>`,
+tell:()=>`<div class="stack">${S.intent?"":prog(1)}
+ <h1 tabindex="-1">${S.intent==="tip"?intake().tipTitle:S.intent?intake().reportTitle:t().tellH}</h1>
+ <p class="lede">${S.intent==="tip"?intake().tipHint:S.intent?intake().hint:t().tellP}</p>
+ ${S.practice?`<div class="alert tip">${ic("info")}<span>${t().practiceTell}</span></div><button class="btn talk" id="play"><span class="mic">${ic("play")}</span><span class="lb">${t().playExample}</span></button>`
+ :`<p class="note">${ic("lock")}<span>${t().micNote}</span></p><button class="btn talk" id="micBtn" aria-pressed="false"><span class="mic">${ic("mic")}</span><span class="lb">${t().speak}</span></button>`}
+ <div id="micMsg"></div>
+ <div class="transcript" id="live" ${S.intent&&(!S.text||S.typed)?"hidden":""} data-empty="${esc(t().transcriptEmpty)}">${esc(S.text)}</div>
+ <details class="type" id="typeBox"${S.typed||!SR&&!cap.dict&&!S.practice?" open":""}><summary>${ic("key")}${t().typeHere}</summary><label class="sr" for="tx">${t().typeHere}</label><textarea id="tx">${esc(S.text)}</textarea></details>
+ <div id="err"></div>
+ <button class="btn pri" data-act="toCheck">${S.intent?intake().review:t().next}${ic("next")}</button>${backBtn("start")}</div>`,
+check:()=>{const f=S.f,tt=t();return `<div class="stack">${prog(2)}
+ <h1 tabindex="-1">${tt.checkH}</h1><p class="lede">${tt.checkP}</p>
+ ${S.practice?`<div class="alert ${S.fixed?"ok":"tip"}" id="ptask" role="status">${ic(S.fixed?"check":"info")}<span>${S.fixed?tt.fixedGood:tt.practiceFix}</span></div>`:""}
+ <div class="pb"><div class="ph"><span>${tt.detailsH}</span><span>${tt.detailsSub}</span></div><table><tbody>
+  <tr><th scope="row"><label for="amt">${tt.amount} (₹)</label></th><td><div class="amtin"><b aria-hidden="true">₹</b><input id="amt" inputmode="numeric" autocomplete="off" value="${esc(f.amount)}" placeholder="0"></div></td></tr>
+  <tr><th scope="row"><label for="paid">${tt.paidBy}</label></th><td>${sel("paid",tt.paid,f.paid)}</td></tr>
+  <tr><th scope="row"><label for="via">${tt.contact}</label></th><td>${sel("via",tt.via,f.via)}</td></tr>
+  <tr><th scope="row"><label for="kind">${tt.kind}</label></th><td>${sel("kind",tt.kinds,f.kind)}</td></tr></tbody></table></div>
+ <div><label class="lbl" for="tx2">${tt.yourWords}</label><textarea id="tx2">${esc(S.text)}</textarea></div>
+ <div id="err"></div><button class="btn pri" data-act="toQ">${ic("check")}${tt.looksRight}</button>${backBtn("tell")}</div>`},
+q:()=>{const i=S.q,tt=t(),[qq,hint]=tt.qs[i],v=S.ans[i];return `<div class="stack">${prog(3)}
+ <p class="note" style="font-weight:600">${tt.qOf.replace("{n}",i+1)}</p><h1 tabindex="-1" id="qh">${qq}</h1>
+ ${S.practice?`<div class="alert tip">${ic("info")}<span>${tt.practiceQ}</span></div>`:""}
+ ${S.practice?"":`<button class="btn talk" id="ansMic" aria-pressed="false"><span class="mic">${ic("mic")}</span><span class="lb">${tt.answerVoice}</span></button><p class="note" id="ansHint">${ic("info")}<span>${tt.sayAnswer}</span></p>`}
+ <div id="micMsg"></div>
+ <div class="opts" role="radiogroup" aria-labelledby="qh">${["yes","no","ns"].map((k,j)=>`<button class="opt" role="radio" aria-checked="${v===k}" tabindex="${(v?v===k:j===0)?0:-1}" data-ans="${k}"><span class="dot">${v===k?ic("check"):""}</span>${tt[k]}</button>`).join("")}</div>
+ ${v==="ns"?`<div class="alert tip" role="status">${ic("info")}<span><b>${tt.howCheck}:</b> ${hint}</span></div>`:""}
+ ${canRead()?`<button class="btn link" id="again">${ic("speaker")}${tt.hearAgain}</button>`:""}
+ <div id="err"></div><button class="btn pri" data-act="qNext">${tt.next}${ic("next")}</button>${backBtn(i?"qprev":"check")}</div>`},
+plan:()=>{const p=plan(),tt=t(),[k0,...rest]=p.list,[h0,d0]=tt.A[k0];return `<div class="stack">${prog(4)}
+ <span class="badge ${p.level}">${ic(p.level==="careful"?"info":"alert")}${tt.lv[p.level]}</span><h1 tabindex="-1">${tt.planH}</h1>
+ <section class="first ${p.level}" aria-labelledby="f0"><h2 id="f0">${h0}</h2><p>${d0}</p>${actBtn(k0)}</section>
+ ${canRead()?`<button class="btn sec" id="read" aria-pressed="false">${ic("speaker")}<span>${tt.readAloud}</span></button>`:""}
+ <section aria-labelledby="th"><h2 id="th">${tt.then}</h2><ol class="steps">${rest.map(k=>`<li><b>${tt.A[k][0]}</b><p>${tt.A[k][1]}</p>${actBtn(k)}</li>`).join("")}</ol></section>
+ <button class="btn pri" data-go="summary">${tt.seeSummary}${ic("next")}</button>${backBtn("qlast")}</div>`},
+summary:()=>{const p=plan(),tt=t(),L=tt.L,f=S.f,when=new Date().toLocaleString(S.lang+"-IN",{dateStyle:"medium",timeStyle:"short"}),ed=to=>`<button class="btn link edit" data-go="${to}">${tt.edit}</button>`;
+ return `<div class="stack">${prog(5)}<h1 tabindex="-1">${tt.summaryH}</h1><p class="lede">${tt.summaryP}</p>
+ <div class="alert tip">${ic("info")}<span>${tt.notReport}</span></div>
+ <div class="pb" id="sheet"><div class="ph"><span>${L.page}${S.practice?" · "+tt.practiceBanner:""}</span><span class="num">${when}</span></div><table><tbody>
+ <tr><th scope="row">${L.type}</th><td>${tt.cats[p.cat]}<br><span style="color:var(--ink2)">${optLabel(tt.kinds,f.kind)}</span>${ed("check")}</td></tr>
+ <tr><th scope="row">${L.prio}</th><td><span class="badge ${p.level}">${ic(p.level==="careful"?"info":"alert")}${tt.lv[p.level]}</span></td></tr>
+ <tr><th scope="row">${L.what}</th><td>${esc(S.text)}${ed("check")}</td></tr>
+ <tr><th scope="row">${L.amt}</th><td class="amt">${rupee(f.amount)}${ed("check")}</td></tr>
+ <tr><th scope="row">${L.paid}</th><td>${optLabel(tt.paid,f.paid)}</td></tr>
+ <tr><th scope="row">${L.via}</th><td>${optLabel(tt.via,f.via)}</td></tr>
+ ${[0,1,2].map(i=>`<tr><th scope="row">${L["q"+i]}</th><td>${ansWord(S.ans[i])}${ed("q"+i)}</td></tr>`).join("")}
+ <tr><th scope="row">${L.acts}</th><td><ol style="margin:0;padding-left:20px">${p.list.map(k=>`<li>${tt.A[k][0]}</li>`).join("")}</ol></td></tr></tbody></table></div>
+ <div class="row"><button class="btn pri" data-act="copy">${ic("copy")}${tt.copy}</button><button class="btn sec" data-act="dl">${ic("down")}${tt.download}</button></div>
+ <div id="done" role="status"></div>
+ <section class="card" aria-labelledby="hb2"><h2 id="hb2">${tt.helpBlockH}</h2>${helpList()}</section>
+ <button class="btn sec" data-act="new">${tt.startOver}</button>${backBtn("plan")}</div>`}};
+
+function summaryText(){const p=plan(),tt=t(),L=tt.L,f=S.f;return [`${L.page}${S.practice?" ("+tt.practiceBanner+")":""}`,`${L.when}: ${new Date().toLocaleString("en-IN")}`,"",
+ `${L.type}: ${tt.cats[p.cat]} — ${optLabel(tt.kinds,f.kind)}`,`${L.prio}: ${tt.lv[p.level]}`,"",`${L.what}:`,S.text,"",
+ `${L.amt}: ${rupee(f.amount)}`,`${L.paid}: ${optLabel(tt.paid,f.paid)}`,`${L.via}: ${optLabel(tt.via,f.via)}`,"",
+ ...[0,1,2].map(i=>`${L["q"+i]} ${ansWord(S.ans[i])}`),"",`${L.acts}:`,...p.list.map((k,i)=>`${i+1}. ${tt.A[k][0]} — ${tt.A[k][1]}`),"",tt.notReport,"1930 · https://cybercrime.gov.in"].join("\n")}
+
+/* ================= shell + routing ================= */
+function shell(){const tt=t();
+ $("#top").innerHTML=`<div class="bar"><div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#8ff0c8" opacity=".18"/><circle cx="16" cy="16" r="8.5" fill="#8ff0c8"/><path d="M12.5 13.5v5M16 11v10M19.5 13.5v5" stroke="#04261e" stroke-width="2.2" stroke-linecap="round"/></svg>ARAN</div>
+ <label class="sr" for="lang">Language / भाषा / மொழி</label><select id="lang">${Object.keys(T).map(k=>`<option value="${k}"${k===S.lang?" selected":""} lang="${k}">${T[k].name}</option>`).join("")}</select>
+ ${S.text||S.practice||["tell","check","q","plan","summary"].includes(S.screen)?`<button class="clr" data-act="clear">${tt.clear}</button>`:""}</div>
+ ${!["help","callDemo","requests","advice"].includes(S.screen)?`<div class="urgent"><div class="in"><p>${tt.urgentBar}</p><button class="btn red sm" data-act="help">${ic("phone")}${tt.urgentBtn}</button></div></div>`:""}
+ ${S.practice?`<div class="prac"><div class="in">${ic("book")}<span>${tt.practiceBanner}</span><button class="btn link" style="color:var(--amber)" data-act="exitPractice">${tt.exitPractice}</button></div></div>`:""}`}
+function render(focus=true){
+ if(!Object.prototype.hasOwnProperty.call(V,S.screen))S.screen="start";
+ if(S.screen==="advice"&&!Object.prototype.hasOwnProperty.call(REQUESTS,S.request))S.screen="requests";
+ document.documentElement.lang=S.lang;shell();$("#stage").toggleAttribute("data-short",S.screen==="start"||S.screen==="tell"&&!!S.intent);Orb.show(STAGE[S.screen]||0);if(!listening&&!reading)Orb.set("idle");
+ $("#main").innerHTML=V[S.screen]()+(["start","requests","advice","callDemo","intakeReview"].includes(S.screen)?"":`<p class="foot">${t().foot}</p>`);save();
+ if(focus){const h=$("#main h1");if(h){h.focus({preventScroll:true});window.scrollTo(0,0)}}}
+function go(to){stopAll();if(to==="qprev"){S.q--;to="q"}else if(to==="qlast"){S.q=2;to="q"}else if(/^q\d$/.test(to)){S.q=+to[1];to="q"}
+ if(to==="help"&&S.screen!=="help")S.prev=S.screen;S.screen=to;render();say($("#main h1")?.textContent||"");
+ if(to==="q"&&S.voice&&canRead())setTimeout(()=>{if(S.screen==="q")speak(t().qs[S.q][0])},350)}
+
+/* ================= tell: speaking the story ================= */
+function setTalk(btn,on,labelOff){if(!btn)return;btn.classList.toggle("live",on);btn.setAttribute("aria-pressed",on);btn.querySelector(".mic").innerHTML=ic(on?"stop":"mic");btn.querySelector(".lb").textContent=on?t().stopListening:labelOff}
+function micFail(kind){const m=$("#micMsg");if(m)m.innerHTML=`<div class="alert err" role="alert">${ic("alert")}<span>${kind==="none"?t().micNone:t().micFail}</span></div>`;const d=$("#typeBox");if(d){d.open=true;$("#tx").focus()}}
+function addText(s){s=s.trim();if(!s)return;S.caseChoice=null;S.text=(S.text?S.text.replace(/\s+$/,"")+" ":"")+s;const tx=$("#tx");if(tx)tx.value=S.text;const lv=$("#live");if(lv){lv.hidden=false;lv.textContent=S.text}save()}
+function toggleStory(){const b=$("#micBtn");if(listening){stopListen();return}$("#micMsg").innerHTML="";stopSpeak();
+ listen({partial:x=>{const lv=$("#live");if(lv){lv.hidden=false;lv.innerHTML=esc(S.text)+(S.text?" ":"")+`<span class="live">${esc(x)}</span>`}},final:addText,
+  end:()=>{setTalk($("#micBtn"),false,t().speak);const lv=$("#live");if(lv)lv.textContent=S.text;say(t().stopped)},fail:k=>{setTalk($("#micBtn"),false,t().speak);micFail(k)}});
+ if(listening){setTalk(b,true,t().speak);shout(t().orb.listening)}}
+let playTimer=null,pulseTimer=null;
+function playExample(){const b=$("#play"),lv=$("#live"),tx=$("#tx"),words=t().example.split(" ");S.text="";lv.textContent="";let i=0;b.disabled=true;b.querySelector(".lb").textContent=t().playingExample;shout(t().playingExample);Orb.set("listening");
+ const done=()=>{S.text=t().example;lv.textContent=S.text;tx.value=S.text;save();b.disabled=false;b.querySelector(".lb").textContent=t().playExample;Orb.set("idle");say(t().exampleDone)};
+ if(REDUCE)return done();playTimer=setInterval(()=>{lv.textContent+=(i?" ":"")+words[i++];Orb.pulse(.45);if(i>=words.length){clearInterval(playTimer);playTimer=null;done()}},150)}
+
+/* ================= questions: answer by voice ================= */
+function choose(k,announce){S.ans[S.q]=k;render(false);$(`[data-ans="${k}"]`).focus();if(k==="ns")say(t().howCheck+". "+t().qs[S.q][1]);else if(announce)say(t().heardAns.replace("{a}",t()[k]))}
+function toggleAnswer(){const b=$("#ansMic");if(listening){stopListen();return}stopSpeak();$("#micMsg").innerHTML="";let got=null;
+ listen({short:true,partial:x=>{const k=parseAnswer(x);if(k)got=k},final:x=>{const k=parseAnswer(x);if(k)got=k},
+  end:()=>{setTalk($("#ansMic"),false,t().answerVoice);if(got)choose(got,true);else{const m=$("#micMsg");if(m)m.innerHTML=`<div class="alert tip" role="status">${ic("info")}<span>${t().notUnderstood}</span></div>`}},
+  fail:k=>{setTalk($("#ansMic"),false,t().answerVoice);micFail(k)}});
+ if(listening){setTalk(b,true,t().answerVoice);shout(t().sayAnswer);if(!cap.dict&&rec)setTimeout(()=>{if(listening&&!got)stopListen()},6000)}}
+
+/* ================= read aloud ================= */
+function readText(){const p=plan(),tt=t();return [tt.lv[p.level]+".",tt.planH+": "+tt.A[p.list[0]].join(". "),tt.then+":",...p.list.slice(1).map((k,i)=>`${i+2}. ${tt.A[k].join(". ")}`)].join("\n")}
+function setRead(on){const b=$("#read");if(!b)return;b.setAttribute("aria-pressed",on);b.innerHTML=ic(on?"stop":"speaker")+`<span>${on?t().stopReading:t().readAloud}</span>`}
+function toggleRead(){if(reading){stopSpeak();setRead(false);return}setRead(true);speak(readText(),()=>setRead(false))}
+let adviceSpeech=null;
+function stopAdvice(){
+ if(!adviceSpeech)return;
+ adviceSpeech=null;
+ speechSynthesis.cancel();
+ Orb.set("idle");
+ const button=$("#listenAdvice");
+ if(button)button.innerHTML=ic("speaker")+`<span>${quick().listen}</span>`;
+}
+function listenAdvice(){
+ if(adviceSpeech){stopAdvice();return}
+ const status=$("#audioStatus"), button=$("#listenAdvice");
+ const lang=SPEECH[S.lang], engine=window.speechSynthesis;
+ const voices=engine?.getVoices().filter(voice=>voice.localService)||[];
+ const voice=voices.find(voice=>voice.lang.toLowerCase()===lang.toLowerCase())
+   ||voices.find(voice=>voice.lang.split(/[-_]/)[0]===S.lang);
+ if(!voice||!window.SpeechSynthesisUtterance){status.textContent=quick().audioUnavailable;return}
+ status.textContent="";
+ const [,title,action]=quick()[S.request];
+ const speech=new SpeechSynthesisUtterance(title+" "+action);
+ speech.voice=voice;
+ speech.lang=voice.lang;
+ speech.rate=.9;
+ adviceSpeech=speech;
+ button.innerHTML=ic("stop")+`<span>${quick().stop}</span>`;
+ Orb.set("speaking");
+ speech.onend=()=>{if(adviceSpeech===speech)stopAdvice()};
+ speech.onerror=()=>{
+  if(adviceSpeech!==speech)return;
+  stopAdvice();
+  status.textContent=quick().audioUnavailable;
+ };
+ try{engine.speak(speech)}catch(e){speech.onerror()}
+}
+function stopAll(){stopAdvice();if(listening)stopListen();if(reading)stopSpeak();if(playTimer){clearInterval(playTimer);playTimer=null;if(S.practice&&S.screen==="tell")S.text=t().example}}
+
+/* ================= copy / download ================= */
+async function copy(txt=summaryText()){const out=$("#done");try{await navigator.clipboard.writeText(txt);out.innerHTML=`<div class="alert ok">${ic("check")}<span>${t().copied}</span></div>`}catch(e){
+ const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();
+ out.innerHTML=`<div class="alert ${ok?"ok":"err"}">${ic(ok?"check":"alert")}<span>${ok?t().copied:t().copyFail}</span></div>`}}
+async function download(){const out=$("#done"),txt=summaryText(),name="aran-summary.txt",ok=()=>out.innerHTML=`<div class="alert ok">${ic("check")}<span>${t().downloaded}</span></div>`,bad=()=>out.innerHTML=`<div class="alert err">${ic("alert")}<span>${t().downloadFail}</span></div>`;
+ if(cap.dl){try{await cap.dl.save({filename:name,data:txt});ok()}catch(e){bad()}return}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);ok()}catch(e){bad()}}
+
+/* ================= events ================= */
+function err(m){const e=$("#err");if(e)e.innerHTML=`<div class="alert err" role="alert">${ic("alert")}<span>${m}</span></div>`}
+function onAmount(v){const old=S.f.amount;v=digits(v).replace(/[^\d]/g,"");S.f.amount=v;S.edited.amount=true;
+ if(old&&v&&old!==v){const re=new RegExp("(₹\\s*|rs\\.?\\s*)?(?<!\\d)"+Number(old).toLocaleString("en-IN").replace(/,/g,",?")+"(?!\\d)","i");const txt=digits(S.text);if(re.test(txt)){S.text=txt.replace(re,(m,p)=>(p||"")+v);const t2=$("#tx2");if(t2)t2.value=S.text}}
+ if(S.practice){const was=S.fixed;S.fixed=v==="500";const pt=$("#ptask");if(pt&&was!==S.fixed){pt.className="alert "+(S.fixed?"ok":"tip");pt.innerHTML=ic(S.fixed?"check":"info")+`<span>${S.fixed?t().fixedGood:t().practiceFix}</span>`}}save()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act],[data-go],[data-ans],[data-request],#micBtn,#play,#read,#ansMic,#again");if(!b)return;
+ if(b.dataset.go){go(b.dataset.go);return}
+ if(b.dataset.request){S.request=b.dataset.request;go("advice");return}
+ if(b.id==="micBtn")return toggleStory();if(b.id==="play")return playExample();if(b.id==="read")return toggleRead();if(b.id==="ansMic")return toggleAnswer();
+ if(b.id==="again")return speak(t().qs[S.q][0]);
+ if(b.dataset.ans){stopAll();return choose(b.dataset.ans)}
+ const a=b.dataset.act;
+ if(a==="listenAdvice")listenAdvice();
+ else if(a==="help")go("help");
+ else if(a==="begin"||a==="tip"){S.intent=a==="tip"?"tip":"report";S.practice=false;go("tell")}
+ else if(a==="copyIntake"){copy([$("#main h1").textContent,caseName(selectedCase()),S.text,S.indicator.trim()].filter(Boolean).join("\n\n"))}
+ else if(a==="switchIntent"){S.intent=S.intent==="tip"?"report":"tip";render()}
+ else if(a==="beginType"){S.practice=false;S.typed=true;go("tell");const d=$("#typeBox");d.open=true;$("#tx").focus()}
+ else if(a==="practice"){const l=S.lang,vo=S.voice;S=fresh();S.lang=l;S.voice=vo;S.practice=true;go("tell")}
+ else if(a==="exitPractice"){const l=S.lang,vo=S.voice;stopAll();S=fresh();S.lang=l;S.voice=vo;go("start")}
+ else if(a==="toCheck"){stopAll();S.text=($("#tx").value||S.text).trim();if(!S.text){err(t().needText);$("#typeBox").open=true;$("#tx").focus();return}
+  extract();
+  if(S.intent){go("intakeReview");return}
+  Orb.set("thinking");say(t().orb.thinking);b.disabled=true;setTimeout(()=>{if(b.isConnected)go("check")},REDUCE?0:900)}
+ else if(a==="toQ"){S.text=$("#tx2").value.trim();if(!S.text){err(t().needText);$("#tx2").focus();return}S.q=0;go("q")}
+ else if(a==="qNext"){if(!S.ans[S.q]){err(t().chooseOne);$(".opt").focus();return}if(S.q<2){S.q++;go("q")}else go("plan")}
+ else if(a==="copy")copy();else if(a==="dl")download();
+ else if(a==="new"||a==="clear")openClear()});
+document.addEventListener("input",e=>{const el=e.target;
+ if(el.id==="tx"){S.text=el.value;S.typed=true;S.caseChoice=null;const lv=$("#live");if(lv){lv.textContent=S.text;if(S.intent)lv.hidden=true}save()}
+ else if(el.id==="indicator"){S.indicator=el.value;save()}
+ else if(el.id==="tx2"){S.text=el.value;extract();save();const a=$("#amt");if(a&&!S.edited.amount)a.value=S.f.amount;["paid","via","kind"].forEach(k=>{const x=$("#"+k);if(x&&!S.edited[k])x.value=S.f[k]})}
+ else if(el.id==="amt")onAmount(el.value)});
+document.addEventListener("change",e=>{const el=e.target;
+ if(el.id==="lang"){stopAll();S.lang=el.value;try{localStorage.setItem(LANG_KEY,S.lang)}catch(e){}render(false);$("#lang").focus();say(T[S.lang].name)}
+ else if(el.id==="voiceOn"){S.voice=el.checked;save()}
+ else if(el.id==="caseChoice"){S.caseChoice=Number(el.value);render(false);$("#case-type").open=true;$("#caseChoice").focus()}
+ else if(el.id==="moneyLost"){S.moneyLost=el.checked;render(false);$("#moneyLost").focus()}
+ else if(["paid","via","kind"].includes(el.id)){S.f[el.id]=+el.value;S.edited[el.id]=true;save()}});
+document.addEventListener("keydown",e=>{const o=e.target.closest(".opt");if(!o)return;const all=[...document.querySelectorAll(".opt")],i=all.indexOf(o);let j=null;
+ if(e.key==="ArrowDown"||e.key==="ArrowRight")j=(i+1)%3;if(e.key==="ArrowUp"||e.key==="ArrowLeft")j=(i+2)%3;if(j===null)return;e.preventDefault();all[j].click()});
+function openClear(){const d=$("#dlg"),tt=t();d.innerHTML=`<h2 id="dlgH">${tt.clearH}</h2><p style="margin:10px 0 18px;color:var(--ink2)">${tt.clearP}</p><div class="row"><button class="btn sec" value="no">${tt.cancel}</button><button class="btn red" value="yes">${tt.clearYes}</button></div>`;
+ d.querySelectorAll("button").forEach(b=>b.onclick=()=>{d.close();if(b.value==="yes"){stopAll();const l=S.lang;S=fresh();S.lang=l;try{sessionStorage.removeItem("aran2")}catch(e){}go("start");shout(t().cleared)}});
+ try{d.showModal()}catch(e){d.setAttribute("open","")}d.querySelector("button").focus()}
+
+render(false);
+if(!REDUCE){
+ const script=document.createElement("script");
+ script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+ script.async=true;
+ script.addEventListener("load",Orb.init,{once:true});
+ document.head.appendChild(script);
+}
+}
+</script>
+</body>
+</html>
