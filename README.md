@@ -26,6 +26,10 @@ Open [localhost:3000](http://localhost:3000). Run `npm test` for the automated c
 
 For local UI edits, you can set `ARAN_UI_FILE` in `.env` to an absolute path to a trusted HTML file. This override is served on loopback. Docker always uses the checked-in `public/aran.html`.
 
+## Vercel hosting
+
+The `aran-round-2` Vercel project uses `main` as its production branch when connected to `carrhys/aran_app`. The checked-in `vercel.json` publishes the same `public/aran.html` as Docker. It also publishes the single PDF under `output/pdf/` and the single MP4 under `output/submission/` at `/pitch.pdf` and `/demo.mp4`. Run `node scripts/build-vercel.mjs` to generate the static deployment locally. Commit a replacement artifact when updating either file, including removal of the previous version if the filename changes.
+
 ## Try the journey
 
 ### With a microphone
